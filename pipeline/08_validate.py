@@ -71,7 +71,7 @@ def ys_bill(C: County, ac: str, year: int) -> float | None:
             continue
         d_up = desc.upper()
         in_tif = any(k in district.upper() for k in ("URBAN", "TEDD", "TAX I"))
-        if code.startswith("TID") or d_up == district.upper() or (in_tif and any(k in d_up for k in ("URBAN", "TEDD", "TAX I"))):
+        if code.startswith("TID") or code == "TIVT" or d_up == district.upper() or (in_tif and any(k in d_up for k in ("URBAN", "TEDD", "TAX I"))):
             total += float(cells[-1].replace(",", ""))
     return round(total, 2)
 

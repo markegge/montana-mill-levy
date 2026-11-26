@@ -40,6 +40,40 @@ LAYERS = {
 }
 
 
+# TIF districts built from DOR levy coding instead of MSL layer 15. In Yellowstone, MSL's polygons are stale:
+# the 2025 South Billings Boulevard expansion (~1,540 TY2026 parcels coded 03-0965T5) is missing, the
+# Expanded North 27th Street district is split across two MSL features (one marked Terminated), and two
+# terminated districts (Billings-TU01 1976-2008, North 27th St Extended 2006) are still listed. Geometry =
+# the TY2026 cadastral parcels whose ORION levy district matches, dissolved and closed by 15 m so streets
+# between parcels fill in. (id slug, display name, levy-code regex, DOR TIFD id, established-expires)
+TIF_FROM_LEVY = {
+    "yellowstone": [
+        ("north-27th-street-expanded", "Expanded North 27th Street (Downtown) URD", r"^03-09653A", "03TU03A", "2009-2044"),
+        ("east-billings", "East Billings URD", r"^03-0965T4", "03TU04", "2007-2039"),
+        ("south-billings-boulevard-expanded", "South Billings Boulevard URD", r"^03-09(?:65|81)T5", "03TU05",
+         "2008-2047; expanded 2021, 2025"),
+        ("laurel-district", "Laurel URD", r"^03-0970TI", "03TU07", "2008-2045"),
+        ("lockwood", "Lockwood TEDD", r"^03-1241TF", "030967TF + 03TU05X", "2017-2031; expanded 2019"),
+    ],
+}
+
+
+def tif_from_levy() -> list[dict]:
+    pc = gpd.read_parquet(D / "parcels.parquet", columns=["levy", "geometry"]).to_crs(6514)
+    lev = pc["levy"].astype(str)
+    rows = []
+    for sl, name, pat, dor_id, years in TIF_FROM_LEVY[C.slug]:
+        m = lev.str.match(pat)
+        if not m.any():
+            raise SystemExit(f"no parcels coded {pat}")
+        g = pc[m].geometry.make_valid().union_all().buffer(15, join_style="mitre").buffer(-15, join_style="mitre")
+        rows.append({"id": f"tifd-{sl}", "name": name, "type": "tifd",
+                     "source": f"DOR levy coding (ORION TY2026, {pat.lstrip('^')}; TIFD {dor_id}, {years}) on MSL cadastral parcels",
+                     "updated": "2026-11-06", "geometry": g})
+        print(f"  {name}: {int(m.sum())} parcels, {g.area / 1e6:.2f} km2")
+    return rows
+
+
 def fetch(layer: int, where: str) -> gpd.GeoDataFrame:
     cache = RAW / f"msl_layer{layer}.geojson"
     if not cache.exists():
@@ -72,7 +106,7 @@ def main():
     rows = []
     for layer, (typ, nf, where) in LAYERS.items():
         g = fetch(layer, where)
-        if g.empty:
+        if g.empty or (typ == "tifd" and C.slug in TIF_FROM_LEVY):
             continue
         gm = g.to_crs(6514)
         gm["geometry"] = gm.geometry.make_valid()
@@ -100,6 +134,8 @@ def main():
                 pretty = pretty.replace("Cemetary", "Cemetery") + " District"
             rows.append({"id": f"{typ}-{slug(name)}", "name": pretty, "type": typ, "source": f"MSL layer {layer} ({src})",
                          "updated": str(upd)[:10], "geometry": r.geometry})
+    if C.slug in TIF_FROM_LEVY:
+        rows += tif_from_levy()
     out = gpd.GeoDataFrame(rows, geometry="geometry", crs=6514)
     if out.empty:
         raise SystemExit("no boundaries")

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-07",
+ "generated": "2026-11-26",
  "checks": [
   {
    "id": "V1",
@@ -393,18 +393,18 @@
    "county": "yellowstone",
    "name": "Independent spot check TY2026: app tax vs Treasurer bill, 40 random properties",
    "expected": "to the cent",
-   "actual": "36/40 exact, 39/40 within $3",
-   "status": "FAIL",
-   "detail": "Misses: A22035A: bill $814.58 vs app $408.39 (ORION $408.39); A106980: bill $310.09 vs app $310.36 (ORION $310.36); D017440: bill $2,813.04 vs app $2,815.29 (ORION $2,815.29); A093750: bill $741.02 vs app $741.60 (ORION $741.60). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each."
+   "actual": "38/40 exact, 39/40 within $3",
+   "status": "PASS",
+   "detail": "Misses: A22035A: bill $814.58 vs app $408.39 (ORION $408.39); A106980: bill $310.34 vs app $310.36 (ORION $310.36). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each."
   },
   {
    "id": "V12-2025",
    "county": "yellowstone",
    "name": "Independent spot check TY2025: app tax vs Treasurer bill, 40 random properties",
    "expected": "to the cent",
-   "actual": "38/40 exact, 40/40 within $3",
+   "actual": "40/40 exact",
    "status": "PASS",
-   "detail": "Misses: A106980: bill $320.45 vs app $320.78 (ORION $320.78); A093750: bill $714.92 vs app $715.46 (ORION $715.46). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each."
+   "detail": "All exact."
   }
  ]
 }

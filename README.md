@@ -80,7 +80,7 @@ The Worker serves https://mills.egge.us as a Workers Custom Domain (`routes` in 
 |---|---|---|
 | Property values, taxable values, class codes | Montana Department of Revenue, ORION property database (via Montana State Library, 2026-11-06) | Public record |
 | Parcel polygons | Montana State Library, Montana Cadastral (Gallatin and Yellowstone Counties, 2026-11-03) | Public record |
-| District boundaries | Montana State Library, Administrative Boundaries Framework | Public record |
+| District boundaries | Montana State Library, Administrative Boundaries Framework. Yellowstone TIF districts instead come from DOR ORION TY2026 levy-district codes on the cadastral parcels (see `TIF_FROM_LEVY` in `pipeline/05_boundaries.py`) | Public record |
 | Mill levies | Gallatin County Treasurer tax statements and mill levy books; Yellowstone County Treasurer property tax statements | Public record |
 | Certified taxable values | Montana DOR Certified Values portal | Public record |
 | Building footprints and heights | [Overture Maps Foundation](https://overturemaps.org), buildings theme, release 2026-10-21.0 | Per Overture's [attribution and licensing](https://docs.overturemaps.org/attribution/): ODbL (OpenStreetMap-derived features) and CDLA Permissive 2.0 |

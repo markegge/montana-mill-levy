@@ -1,6 +1,6 @@
 # Validation
 
-Generated 2026-11-07 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run per county.
+Generated 2026-11-26 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run per county.
 
 ## Gallatin County
 
@@ -55,7 +55,7 @@ Generated 2026-11-07 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run pe
 
 ## Yellowstone County
 
-18/23 checks pass.
+19/23 checks pass.
 
 | # | Check | Expected | Actual | Status |
 |---|---|---|---|---|
@@ -80,8 +80,8 @@ Generated 2026-11-07 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run pe
 | V8 | Panel arithmetic: Σ levy line $ == parcel tax (200 random parcels, TY2026) | ±$0.05 | max error $0.00 unrounded; $0.06 after per-line cent rounding (197 parcels) | **PASS** |
 | V9 | Class-rate reproduction: TY2026 homestead residential taxable == tiered formula (median $378,000; blended rate rounded to 0.01%) | ±$3 on >= 98% | 99.76% of 39,662 properties | **PASS** |
 | V11 | Building allocation: Σ footprint structure tax == Σ parcel structure tax (parcels with footprints) | exact (±$1 rounding) | $159,943,285.90 vs $159,943,285.33 | **PASS** |
-| V12-2026 | Independent spot check TY2026: app tax vs Treasurer bill, 40 random properties | to the cent | 36/40 exact, 39/40 within $3 | **FAIL** |
-| V12-2025 | Independent spot check TY2025: app tax vs Treasurer bill, 40 random properties | to the cent | 38/40 exact, 40/40 within $3 | **PASS** |
+| V12-2026 | Independent spot check TY2026: app tax vs Treasurer bill, 40 random properties | to the cent | 38/40 exact, 39/40 within $3 | **PASS** |
+| V12-2025 | Independent spot check TY2025: app tax vs Treasurer bill, 40 random properties | to the cent | 40/40 exact | **PASS** |
 
 ### Yellowstone details
 
@@ -99,6 +99,6 @@ Generated 2026-11-07 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run pe
 - **V8** (PASS): The panel shows the exact parcel tax in the total row; per-line cents can differ by rounding.
 - **V9** (PASS): Median abs error $0.29; 99th pct $0.91.
 - **V11** (PASS): 7,178 of 66,450 parcels with structure tax have no Overture footprint (10.8%, $12,920,172.52 = 7.5% of structure tax; mostly condo units in masters without footprints, mobile homes and rural improvements). 96,100 footprints in county, 93,992 on a parcel.
-- **V12-2026** (FAIL): Misses: A22035A: bill $814.58 vs app $408.39 (ORION $408.39); A106980: bill $310.09 vs app $310.36 (ORION $310.36); D017440: bill $2,813.04 vs app $2,815.29 (ORION $2,815.29); A093750: bill $741.02 vs app $741.60 (ORION $741.60). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each.
-- **V12-2025** (PASS): Misses: A106980: bill $320.45 vs app $320.78 (ORION $320.78); A093750: bill $714.92 vs app $715.46 (ORION $715.46). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each.
+- **V12-2026** (PASS): Misses: A22035A: bill $814.58 vs app $408.39 (ORION $408.39); A106980: bill $310.34 vs app $310.36 (ORION $310.36). Differences of a few cents on TIF parcels come from the Treasurer splitting the bill into base and increment lines and rounding each.
+- **V12-2025** (PASS): All exact.
 

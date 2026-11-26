@@ -86,7 +86,8 @@ revenue at N mills = value of a mill × N`}</pre>
           <p>
             <b>Levy base.</b> The value of a mill counts mapped real property only. Inside TIF (urban renewal) districts, mills levied on the increment
             above the base year go to the TIF, so the calculator also shows a net figure with the estimated increment removed. Bozeman and Belgrade have
-            TIF districts; Billings has three and Laurel has one. Personal property and centrally assessed utilities and railroads are also taxed but are
+            TIF districts. Billings has three (Expanded North 27th Street/Downtown, East Billings, South Billings Boulevard), Laurel has one, and
+            the county has the Lockwood TEDD. Personal property and centrally assessed utilities and railroads are also taxed but are
             not mapped. Per DOR certified values they add about 7% to Gallatin County's taxable value and about 26% to Yellowstone County's. The
             calculator shows their approximate effect.
           </p>
@@ -131,7 +132,7 @@ revenue at N mills = value of a mill × N`}</pre>
             <li><a href="https://www.yellowstonecountymt.gov/treasurer/" target="_blank" rel="noreferrer">Yellowstone County Treasurer</a> property tax statements</li>
             <li><a href="https://svc.mt.gov/dor/oriondataportal/Public/PropertyMTGov/CertifiedValues.aspx" target="_blank" rel="noreferrer">DOR certified values</a> (validation)</li>
             <li><a href="https://overturemaps.org/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> buildings; basemap © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors</li>
-            <li>Boundaries: Montana State Library Administrative Boundaries Framework</li>
+            <li>Boundaries: Montana State Library Administrative Boundaries Framework. Yellowstone County TIF districts are drawn from DOR levy-district coding on cadastral parcels (TY2026), because the statewide layer predates the 2025 South Billings Boulevard expansion.</li>
             <li>Search fallback: <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon by Komoot</a>, © OpenStreetMap contributors. Used only when an address isn't in the county records.</li>
           </ul>
           <p className="small muted">Owner names and mailing addresses are not shown.</p>
