@@ -66,6 +66,10 @@ TIF_JURIS = {
     "gallatin": [("BOZEMAN", r"^06-0350T"), ("BELGRAD", r"^06-0368T")],
     "yellowstone": [("BLGS", r"^03-(0965T|09653A|0981T)"), ("LAUREL", r"^03-0970TI"), ("*REST", r"^03-1241TF")],
 }
+# Per-district split of a jurisdiction's certified TIF increment (key in tif_increments_<county>.json -> levy regex).
+TIF_SPLIT = {
+    "yellowstone": {"BLGS": {"n27": r"^03-09653A", "east": r"^03-0965T4", "sbburd": r"^03-09(?:65|81)T5"}},
+}
 COUNTY_JURIS = {"gallatin": "CNTYWID", "yellowstone": "COWDLVY"}
 CITY_JURIS = {"gallatin": ["BOZEMAN", "BELGRAD"], "yellowstone": ["BLGS", "LAUREL"]}
 
@@ -83,6 +87,23 @@ def tif_ratios(C: County, df: pd.DataFrame, codes: list[str]) -> dict[str, dict[
                 inc = cv[y][juris]["values"].get("TIF Increment - Taxable Value") or 0
                 listed += inc
             cs = [c for c in codes if re.match(pat, c)]
+            split = TIF_SPLIT.get(C.slug, {}).get(juris)
+            if split:
+                # Several TIF districts share one certified increment: give each its own share (from
+                # tif_increments_<county>.json), then scale all of them so the city total stays the certified figure.
+                ref = json.loads((ROOT / "data" / "reference" / f"tif_increments_{C.slug}.json").read_text())["districts"]
+                parts = []
+                for key, dpat in split.items():
+                    dcs = [c for c in cs if re.match(dpat, c)]
+                    sh = ref[key].get("override", {}).get("increment_share", ref[key]["years"][y]["increment_share"])
+                    parts.append((dcs, sh, float(df[df.levy_code.isin(dcs)][tvcol].sum())))
+                assert sorted(c for p in parts for c in p[0]) == sorted(cs), "TIF_SPLIT must cover every TIF levy code"
+                est = sum(sh * tv for _, sh, tv in parts)
+                k = inc / est if est else 0.0
+                for dcs, sh, _ in parts:
+                    for c in dcs:
+                        out.setdefault(c, {})[y] = round(float(max(0.0, min(1.0, sh * k))), 6)
+                continue
             tv = df[df.levy_code.isin(cs)][tvcol].sum()
             r = max(0.0, min(1.0, inc / tv)) if tv else 0.0
             for c in cs:

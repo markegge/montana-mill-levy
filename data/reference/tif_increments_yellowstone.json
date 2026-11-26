@@ -1,0 +1,147 @@
+{
+ "generated_from": "Montana DOR ORION (Yellowstone, 2026-11-06), Assessment.TaxableValue and TIFBaseVal",
+ "method": "(real property, per tax year, from ORION Assessment rows joined to Property on PropertyID + TaxYear):\n  increment = sum(TaxableValue) - sum(TIFBaseVal).\n  Rows with no TIFBaseVal count fully as increment (value added since the base year). Checked against DOR: summed\n  with the East Billings estimate below, this gives 91% of the certified City of Billings TIF increment in both\n  TY2025 and TY2026; certified also counts personal and centrally assessed property.\n  Exception: South Billings Boulevard parcels first coded into the district in TY2026 (the 2025 expansion) carry\n  no TIFBaseVal yet; their base is taken as their own TY2025 taxable value.\n  East Billings: ORION has TIFBaseVal on only 2 of ~690 rows, so its share comes from the City of Billings FY2026\n  Urban Renewal Funds budget (TY2024 taxable $3,420,077, base $1,939,797, all property types).",
+ "districts": {
+  "n27": {
+   "name": "Expanded North 27th Street (Downtown) URD",
+   "levy_codes": [
+    "03-09653A%"
+   ],
+   "years": {
+    "2025": {
+     "properties": 577,
+     "taxable": 6241183,
+     "base_orion": 2718847,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 3522336,
+     "increment_share": 0.5644
+    },
+    "2026": {
+     "properties": 566,
+     "taxable": 6000806,
+     "base_orion": 2747985,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 3252821,
+     "increment_share": 0.5421
+    }
+   }
+  },
+  "east": {
+   "name": "East Billings URD",
+   "levy_codes": [
+    "03-0965T4%"
+   ],
+   "years": {
+    "2025": {
+     "properties": 388,
+     "taxable": 2938215,
+     "base_orion": 12793,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 2925422,
+     "increment_share": 0.9956
+    },
+    "2026": {
+     "properties": 389,
+     "taxable": 2885285,
+     "base_orion": 12793,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 2872492,
+     "increment_share": 0.9956
+    }
+   },
+   "override": {
+    "source": "City of Billings, FY2026 Urban Renewal Funds budget presentation (2025-06-03): https://public.destinyhosted.com/bilmtdocs/2025/SPC/20250603_1940/11592_FY2026_Urban_Renewal_Funds_Wyeth.pdf",
+    "tax_year": 2024,
+    "taxable": 3420077,
+    "base": 1939797,
+    "increment_share": 0.4328,
+    "reason": "ORION TIFBaseVal populated on 2 of ~690 rows"
+   }
+  },
+  "sbburd": {
+   "name": "South Billings Boulevard URD",
+   "levy_codes": [
+    "03-0965T5%",
+    "03-0981T5%"
+   ],
+   "years": {
+    "2025": {
+     "properties": 2476,
+     "taxable": 12223345,
+     "base_orion": 5786860,
+     "base_new_parcels_prior_year_tv": 967,
+     "new_parcels": 5,
+     "increment": 6435518,
+     "increment_share": 0.5265
+    },
+    "2026": {
+     "properties": 4017,
+     "taxable": 17871383,
+     "base_orion": 5761641,
+     "base_new_parcels_prior_year_tv": 4127187,
+     "new_parcels": 1538,
+     "increment": 7982555,
+     "increment_share": 0.4467
+    }
+   }
+  },
+  "laurel": {
+   "name": "Laurel URD",
+   "levy_codes": [
+    "03-0970TI%"
+   ],
+   "years": {
+    "2025": {
+     "properties": 327,
+     "taxable": 2802380,
+     "base_orion": 834926,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 1967454,
+     "increment_share": 0.7021
+    },
+    "2026": {
+     "properties": 328,
+     "taxable": 2782586,
+     "base_orion": 807864,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 1974722,
+     "increment_share": 0.7097
+    }
+   },
+   "note": "Not used: Laurel has one TIF, so 07_publish.py uses the City of Laurel certified TIF increment directly. Shown for comparison."
+  },
+  "lockwood": {
+   "name": "Lockwood TEDD",
+   "levy_codes": [
+    "03-1241TF%"
+   ],
+   "years": {
+    "2025": {
+     "properties": 40,
+     "taxable": 868752,
+     "base_orion": 0,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 868752,
+     "increment_share": 1.0
+    },
+    "2026": {
+     "properties": 40,
+     "taxable": 972101,
+     "base_orion": 0,
+     "base_new_parcels_prior_year_tv": 0,
+     "new_parcels": 0,
+     "increment": 972101,
+     "increment_share": 1.0
+    }
+   },
+   "note": "Not used: ORION has no TIFBaseVal for Lockwood. 07_publish.py keeps the certified county increment minus the city increments (only TIF outside the cities)."
+  }
+ }
+}

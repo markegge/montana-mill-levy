@@ -87,7 +87,11 @@ revenue at N mills = value of a mill × N`}</pre>
             <b>Levy base.</b> The value of a mill counts mapped real property only. Inside TIF (urban renewal) districts, mills levied on the increment
             above the base year go to the TIF, so the calculator also shows a net figure with the estimated increment removed. Bozeman and Belgrade have
             TIF districts. Billings has three (Expanded North 27th Street/Downtown, East Billings, South Billings Boulevard), Laurel has one, and
-            the county has the Lockwood TEDD. Personal property and centrally assessed utilities and railroads are also taxed but are
+            the county has the Lockwood TEDD. In Billings each district gets its own share of the city's DOR-certified TIF increment (TY2026:
+            Downtown 59%, South Billings Boulevard 49%, East Billings 47% of mapped taxable value), weighted by base vs increment from DOR's ORION
+            database (East Billings, where ORION has no base values, from the city's{' '}
+            <a href="https://public.destinyhosted.com/bilmtdocs/2025/SPC/20250603_1940/11592_FY2026_Urban_Renewal_Funds_Wyeth.pdf" target="_blank" rel="noreferrer">FY2026 urban renewal budget</a>)
+            and scaled so the three add up to the certified city total. Laurel and Lockwood use their own certified increments. Personal property and centrally assessed utilities and railroads are also taxed but are
             not mapped. Per DOR certified values they add about 7% to Gallatin County's taxable value and about 26% to Yellowstone County's. The
             calculator shows their approximate effect.
           </p>
