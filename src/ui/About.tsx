@@ -110,8 +110,8 @@ revenue at N mills = value of a mill × N`}</pre>
           </p>
 
           <p>
-            <b>Special assessments (estimate).</b> Assessments and fees aren't in ORION, and neither county publishes a per-parcel roll (it has
-            been requested from both Treasurers), so the parcel panel and the "Total bill (est.)" map estimate them from the adopted rates and each
+            <b>Special assessments (estimate).</b> Assessments and fees aren't in ORION, and neither county publishes a per-parcel roll, so the
+            parcel panel and the "Total bill (est.)" map estimate them from the adopted rates and each
             property's land area (ORION land square feet; a condo unit gets its master lot × its common-area share). They are never part of the
             mills or the value of a mill. Modeled: Bozeman's street maintenance ($0.04625/sq ft), tree maintenance ($0.00518), arterial &amp;
             collector streets ($0.00875) and parks &amp; trails ($0.03631) assessments per the City's TY2026 resolutions, with residential lots
@@ -123,7 +123,8 @@ revenue at N mills = value of a mill × N`}</pre>
             {Math.round((meta.counties.gallatin?.assessments?.validation?.within_2pct ?? 0) * 100)}% of Gallatin lines and{' '}
             {Math.round((meta.counties.yellowstone?.assessments?.validation?.within_2pct ?? 0) * 100)}% of Billings lines land within 2%; the
             misses are mostly land-area differences. Not included: lighting districts, SIDs, RIDs, fire service fees, park maintenance
-            districts, business improvement districts, other cities' street fees and overlay mills.
+            districts, business improvement districts, other cities' street fees and overlay mills. We're requesting the official per-parcel
+            assessment rolls from the county treasurers and cities to replace these estimates.
           </p>
 
           <h3>Data vintages</h3>
