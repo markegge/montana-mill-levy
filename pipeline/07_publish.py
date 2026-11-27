@@ -327,7 +327,9 @@ def main():
         summ = json.loads((C.derived / "orion_summary.json").read_text())
         pc = gpd.read_parquet(C.derived / "parcels.parquet")
         b = pc.to_crs(4326).total_bounds
-        all_parcels.append(pc[["tax", "tax_l", "tax_b", "eff"]])
+        sa_tot = C.derived / "assessments_parcels.parquet"
+        sa26 = pc.pid.map(pd.read_parquet(sa_tot)["2026"]).fillna(0) if sa_tot.exists() else 0
+        all_parcels.append(pc[["tax", "tax_l", "tax_b", "eff"]].assign(bill=pc.tax + sa26))
         counties_meta[C.slug] = {
             "name": f"{C.name} County", "dor_code": C.dor_code, "district_id": f"{C.slug}-county",
             "index": f"parcels_index_{C.slug}.json", "addresses": f"addr_{C.slug}.json", "bbox": [round(float(x), 4) for x in b],
@@ -338,6 +340,12 @@ def main():
                            "tax_model": round(float(df["tax26" if y == "2026" else "tax25"].sum()), 2)} for y in summ},
             "buildings": json.loads((C.derived / "buildings_stats.json").read_text()),
         }
+        if (C.derived / "sa_lines.json").exists():
+            sl = json.loads((C.derived / "sa_lines.json").read_text())
+            shutil.copy(C.derived / "sa_lines.json", PUB / f"sa_{C.slug}.json")
+            counties_meta[C.slug]["assessments"] = {
+                "file": f"sa_{C.slug}.json", "lines": sl["lines"], "not_included": sl["not_included"],
+                "validation": json.loads((C.derived / "sa_validation.json").read_text()).get("overall")}
     (PUB / "levies.json").write_text(json.dumps(slim, separators=(",", ":")))
     (PUB / "districts.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")))
     (PUB / "district_stats.json").write_text(json.dumps(stats, separators=(",", ":")))
@@ -353,7 +361,7 @@ def main():
                      "mills_2026": "County Treasurer tax statements (retrieved 2026-11-07)",
                      "mills_2025": "County Treasurer tax statements (TY2025 billed mills)"},
         "ramps": {"tax": ramp(parcels.tax), "tax_b": ramp(parcels.tax_b), "tax_l": ramp(parcels.tax_l),
-                  "eff": ramp(parcels.eff)},
+                  "eff": ramp(parcels.eff), "bill": ramp(parcels.bill)},
         "non_real": non_real_all,
         "attribution": "Data: Montana DOR (ORION, 2026-11-06), Montana State Library cadastral (2026-11-03), "
                        "Overture Maps buildings (2026-10-21), Gallatin and Yellowstone County Treasurers",

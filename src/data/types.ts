@@ -15,14 +15,19 @@ export interface CountyMeta {
   mills_source?: string
   /** Situs address file for search */
   addresses?: string
+  /** Estimated special assessments (09_assessments.py) */
+  assessments?: { file: string; lines: string[]; not_included: string; validation?: { n: number; within_2pct: number; within_10pct: number } }
 }
+
+/** sa_<county>.json: per parcel, per tax year, [line index, amount] pairs */
+export interface AssessmentFile { lines: string[]; not_included: string; parcels: Record<string, Partial<Record<Year, [number, number][]>>> }
 
 export interface Meta {
   generated: string
   vintages: Record<string, string>
   /** Keyed by county slug ('gallatin', 'yellowstone'). */
   counties: Record<string, CountyMeta>
-  ramps: { tax: number[]; tax_b: number[]; tax_l: number[]; eff: number[] }
+  ramps: { tax: number[]; tax_b: number[]; tax_l: number[]; eff: number[]; bill?: number[] }
   attribution: string
   /** DOR certified values by jurisdiction code (CNTYWID, BOZEMAN, COWDLVY, BLGS, …); non-real property is not mappable. */
   non_real?: Partial<Record<Year, Record<string, { total: number; real: number; tif_increment: number; non_real_ratio: number }>>>

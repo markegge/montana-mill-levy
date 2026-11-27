@@ -10,6 +10,7 @@ for c in ${COUNTIES:-gallatin yellowstone}; do
   uv run python 03_parcels.py --county "$c"
   uv run python 04_buildings.py --county "$c"
   uv run python 05_boundaries.py --county "$c"
+  uv run python 09_assessments.py --county "$c"   # estimated special assessments; patches parcels.geojson
 done
 ./06_tiles.sh                         # one PMTiles pair covering all counties -> data/derived/all/
 uv run python 07_publish.py           # merges counties into public/data/

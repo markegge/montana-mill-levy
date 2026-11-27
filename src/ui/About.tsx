@@ -109,6 +109,23 @@ revenue at N mills = value of a mill × N`}</pre>
             captures nothing.
           </p>
 
+          <p>
+            <b>Special assessments (estimate).</b> Assessments and fees aren't in ORION, and neither county publishes a per-parcel roll (it has
+            been requested from both Treasurers), so the parcel panel and the "Total bill (est.)" map estimate them from the adopted rates and each
+            property's land area (ORION land square feet; a condo unit gets its master lot × its common-area share). They are never part of the
+            mills or the value of a mill. Modeled: Bozeman's street maintenance ($0.04625/sq ft), tree maintenance ($0.00518), arterial &amp;
+            collector streets ($0.00875) and parks &amp; trails ($0.03631) assessments per the City's TY2026 resolutions, with residential lots
+            capped at 15,000 sq ft, PLI land at 25% of its area and undeveloped land at 15,000 sq ft (zoning and land use from the City's GIS);
+            Gallatin County's water quality district fee ($10.70 per improved property; $7.26 in TY2025); and Billings Street Maintenance
+            Districts per the City's FY2027 resolution (SMD2 citywide: residential $0.023676/sq ft up to one acre, commercial $0.034010 up to
+            1.1 million sq ft, vacant $0.021864; SMD1 $0.064985 in addition downtown, in an area inferred from statements because no district
+            map was found). TY2025 rates are backed out of the county statements. Checked against cached statements, about{' '}
+            {Math.round((meta.counties.gallatin?.assessments?.validation?.within_2pct ?? 0) * 100)}% of Gallatin lines and{' '}
+            {Math.round((meta.counties.yellowstone?.assessments?.validation?.within_2pct ?? 0) * 100)}% of Billings lines land within 2%; the
+            misses are mostly land-area differences. Not included: lighting districts, SIDs, RIDs, fire service fees, park maintenance
+            districts, business improvement districts, other cities' street fees and overlay mills.
+          </p>
+
           <h3>Data vintages</h3>
           <dl className="vintages">
             {v.orion && <><dt>Montana DOR ORION (values, mills, tax)</dt><dd>{v.orion}</dd></>}

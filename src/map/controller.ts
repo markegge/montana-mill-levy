@@ -234,8 +234,9 @@ export class MapController {
       map.setPaintProperty('parcel-labels', 'text-opacity', parcelLabelOpacity(true))
     } else {
       map.setPaintProperty('parcel-labels', 'text-opacity', parcelLabelOpacity(mask))
-      map.setLayoutProperty('parcel-labels', 'text-field', moneyLabel(yf('tax', year)))
-      map.setFilter('parcel-labels', ['>', ['coalesce', ['get', yf('tax', year)], 0], 0])
+      const lf = yf(mode === 'bill' ? 'bill' : 'tax', year)
+      map.setLayoutProperty('parcel-labels', 'text-field', moneyLabel(lf))
+      map.setFilter('parcel-labels', ['>', ['coalesce', ['get', lf], 0], 0])
     }
     map.setLayoutProperty('building-labels', 'visibility', mode === 'added' || !this.buildingsOn ? 'none' : 'visible')
     map.setLayoutProperty('building-labels', 'text-field', moneyLabel(yf('tax_b', year)))

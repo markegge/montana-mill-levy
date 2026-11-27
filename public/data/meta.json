@@ -50,6 +50,22 @@
     "parcels_with_tax_b_no_fp": 3127,
     "tax_b_no_fp": 11782934.09,
     "tax_b_total": 218117980.1
+   },
+   "assessments": {
+    "file": "sa_gallatin.json",
+    "lines": [
+     "Bozeman arterial & collector streets",
+     "Bozeman parks & trails",
+     "Bozeman street maintenance",
+     "Bozeman tree maintenance",
+     "Gallatin County water quality district"
+    ],
+    "not_included": "lighting districts, SIDs, RIDs, fire service fees, Belgrade street and forestry fees, the Downtown BID, and conservation / open-space overlay mills",
+    "validation": {
+     "n": 2555,
+     "within_2pct": 0.714,
+     "within_10pct": 0.787
+    }
    }
   },
   "yellowstone": {
@@ -101,6 +117,19 @@
     "parcels_with_tax_b_no_fp": 7178,
     "tax_b_no_fp": 12920172.52,
     "tax_b_total": 172863457.85
+   },
+   "assessments": {
+    "file": "sa_yellowstone.json",
+    "lines": [
+     "Billings street maintenance district 1",
+     "Billings street maintenance district 2"
+    ],
+    "not_included": "lighting districts, SIDs, park maintenance districts, Laurel street and sweeping fees, the Downtown BID, irrigation, drainage and refuse districts, and the soil conservation levy",
+    "validation": {
+     "n": 438,
+     "within_2pct": 0.877,
+     "within_10pct": 0.89
+    }
    }
   }
  },
@@ -143,6 +172,14 @@
    5.9,
    8.5,
    12.0
+  ],
+  "bill": [
+   520.0,
+   1600.0,
+   2100.0,
+   2800.0,
+   3900.0,
+   6200.0
   ]
  },
  "non_real": {

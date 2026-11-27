@@ -1,13 +1,14 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { Meta, Year } from '../data/types'
 
-export type ColorMode = 'tax' | 'tax_b' | 'tax_l' | 'eff' | 'added'
+export type ColorMode = 'tax' | 'tax_b' | 'tax_l' | 'eff' | 'bill' | 'added'
 
 export const COLOR_MODES: { id: ColorMode; label: string; short: string }[] = [
   { id: 'tax', label: 'Total property tax', short: 'Total tax' },
   { id: 'tax_b', label: 'Tax on structures', short: 'Structure tax' },
   { id: 'tax_l', label: 'Tax on land', short: 'Land tax' },
   { id: 'eff', label: 'Effective rate ($ per $1,000 market value)', short: 'Effective rate' },
+  { id: 'bill', label: 'Total bill incl. estimated special assessments', short: 'Total bill (est.)' },
   { id: 'added', label: 'Added tax from the calculator', short: 'Added tax' },
 ]
 
@@ -44,7 +45,7 @@ export function parcelFillColor(mode: ColorMode, year: Year, meta: Meta, addedBr
     'case',
     ['<=', ['coalesce', ['get', taxF], 0], 0],
     EXEMPT,
-    step(yf(mode, year), meta.ramps[mode], RAMP_TAX),
+    step(yf(mode, year), meta.ramps[mode] ?? meta.ramps.tax, RAMP_TAX),
   ] as ExpressionSpecification
   return mask ? (['case', SEL, color, OUTSIDE] as ExpressionSpecification) : color
 }
@@ -91,7 +92,7 @@ export function moneyLabel(field: string): ExpressionSpecification {
 /** Legend breaks (in the units the user sees) and colors for the current mode. */
 export function legendFor(mode: ColorMode, meta: Meta, addedBreaks: number[], mills: number) {
   if (mode === 'added') return { breaks: addedBreaks.map((b) => (b * mills) / 1000), colors: RAMP_ADDED }
-  return { breaks: meta.ramps[mode], colors: RAMP_TAX }
+  return { breaks: meta.ramps[mode] ?? meta.ramps.tax, colors: RAMP_TAX }
 }
 
 /** Calculator mode label: the added tax (text-field can't read feature-state, so opacity gates it to the selection). */

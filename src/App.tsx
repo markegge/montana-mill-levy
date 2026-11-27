@@ -291,7 +291,7 @@ export default function App() {
           <div className="brand-title">
             <h1>Montana Mill Levy Calculator</h1>
             <p className="scope">
-              Gallatin &amp; Yellowstone Counties, MT · General property taxes only · special assessments excluded ·{' '}
+              Gallatin &amp; Yellowstone Counties, MT · General property taxes · special assessments estimated separately ·{' '}
               {core ? <>DOR ORION data as of {core.meta.vintages.orion ?? core.meta.generated}</> : 'loading…'}{' '}
               <button className="linkish" onClick={() => setAbout(true)}>Methods &amp; caveats</button>
             </p>

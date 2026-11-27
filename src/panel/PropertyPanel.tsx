@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { loadCondos } from '../data/load'
-import { CAT_LABEL, type CondoUnit, type Condos, type Meta, type Levies, type ParcelProps, type Year } from '../data/types'
+import { loadAssessments, loadCondos } from '../data/load'
+import { CAT_LABEL, type AssessmentFile, type CondoUnit, type Condos, type Meta, type Levies, type ParcelProps, type Year } from '../data/types'
 import { fmtInt, fmtMills, fmtPct, fmtUSD, fmtUSD2 } from '../format'
 import { addedTax, tifCaptureShare } from '../calc/stats'
 import type { PickEvent } from '../map/controller'
@@ -10,7 +10,7 @@ import { computeBreakdown, formatGeocode, LAND_COLOR, num, STRUCT_COLOR } from '
 const BreakdownChart = lazy(() => import('./BreakdownChart'))
 
 export const CAVEAT =
-  'General property taxes only. Special assessments and fees (SIDs/RIDs, water/sewer, street maintenance) and overlay mills (conservation, open space bond, zoning) are excluded. Source: Montana DOR ORION; Gallatin and Yellowstone County Treasurers.'
+  'General property tax figures exclude special assessments and fees (estimated separately above where modeled) and overlay mills (conservation, open space bond, zoning). Source: Montana DOR ORION; Gallatin and Yellowstone County Treasurers.'
 
 const DOR_SEARCH = 'https://svc.mt.gov/dor/oriondataportal/Public/PropertyMTGov/PropertySearch.aspx'
 
@@ -59,7 +59,7 @@ export default function PropertyPanel({ pick, year, levies, meta, proposed, onYe
       </div>
     )
   }
-  return <ParcelDetail p={p} building={pick.building} unit={pick.unit} year={year} levies={levies} proposed={proposed} billUrl={billUrlFor(meta, p.pid)} onYear={onYear} onClose={onClose} />
+  return <ParcelDetail p={p} building={pick.building} unit={pick.unit} year={year} levies={levies} proposed={proposed} billUrl={billUrlFor(meta, p.pid)} onYear={onYear} onClose={onClose} meta={meta} />
 }
 
 function PanelHead({ title, onClose, children }: { title: string; onClose: () => void; children?: React.ReactNode }) {
@@ -82,8 +82,8 @@ function billUrlFor(meta: Meta, pid: string): ((ac: string, year: Year) => strin
   return (ac, year) => county.bill_url.replace('{ac}', encodeURIComponent(ac)).replace('{year}', year)
 }
 
-function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onClose }: {
-  p: ParcelProps; building: Record<string, unknown> | null; unit?: string; year: Year; levies: Levies; proposed: ProposedLevy | null
+function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onClose, meta }: {
+  meta: Meta; p: ParcelProps; building: Record<string, unknown> | null; unit?: string; year: Year; levies: Levies; proposed: ProposedLevy | null
   billUrl: ((ac: string, year: Year) => string) | null; onYear: (y: Year) => void; onClose: () => void
 }) {
   const bd = useMemo(() => computeBreakdown(p, year, levies), [p, year, levies])
@@ -135,6 +135,8 @@ function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onCl
           <div><span className="label">Per $1k market</span> <b className="mono">{f('eff') ? `$${f('eff').toFixed(2)}` : '—'}</b></div>
         </div>
       </section>
+
+      <Assessments pid={p.pid} tax={bd.tax} year={year} meta={meta} />
 
       {district?.tif_ratio?.[year] ? <TifLine levy={levy} tax={bd.tax} tv={tv} year={year} levies={levies} /> : null}
 
@@ -315,6 +317,43 @@ function TifLine({ levy, tax, tv, year, levies }: { levy: string; tax: number; t
       less university and vo-tech mills. Each property has its own base, so this parcel's actual figure can differ; the county statement
       itemizes it. The bill is the same either way.
     </p>
+  )
+}
+
+/** Estimated special assessments on this parcel and the estimated total bill (kept out of all mill math). */
+function Assessments({ pid, tax, year, meta }: { pid: string; tax: number; year: Year; meta: Meta }) {
+  const county = Object.values(meta.counties).find((c) => pid.startsWith(c.dor_code))
+  const info = county?.assessments
+  const [file, setFile] = useState<AssessmentFile | null>(null)
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    if (!info) return
+    let live = true
+    loadAssessments(info.file).then((f) => { if (live) setFile(f) }, () => { if (live) setErr(true) })
+    return () => { live = false }
+  }, [info])
+  if (!info) return null
+  if (err) return <p className="small muted">Special assessments couldn't be loaded.</p>
+  if (!file) return <p className="small muted">Loading special assessments…</p>
+  const items = file.parcels[pid]?.[year] ?? []
+  const total = items.reduce((s, [, a]) => s + a, 0)
+  return (
+    <section className="sa">
+      <div className="label">Special assessments (est.) · TY{year}</div>
+      {items.length ? (
+        <table className="adjust-table sa-table">
+          <tbody>
+            {items.map(([i, a]) => <tr key={i}><td>{file.lines[i]}</td><td className="r mono">{fmtUSD2(a)}</td></tr>)}
+            <tr className="minus"><td>Assessments</td><td className="r mono">{fmtUSD2(total)}</td></tr>
+            <tr className="net"><td>Total bill (est.): general tax + assessments</td><td className="r mono">{fmtUSD2(tax + total)}</td></tr>
+          </tbody>
+        </table>
+      ) : <p className="small">None of the modeled assessments apply to this parcel.</p>}
+      <p className="small muted">
+        Estimated from the adopted rates and the parcel's land area; not on any official roll. Not included: {file.not_included}.
+        Not part of the mill levy figures. See About.
+      </p>
+    </section>
   )
 }
 

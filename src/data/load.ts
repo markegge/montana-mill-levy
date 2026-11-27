@@ -1,4 +1,4 @@
-import type { Condos, Districts, DistrictStats, Levies, Meta, PropIndex, Validation } from './types'
+import type { AssessmentFile, Condos, Districts, DistrictStats, Levies, Meta, PropIndex, Validation } from './types'
 
 const DATA: string = (import.meta.env.VITE_DATA_BASE as string | undefined) ?? `${import.meta.env.BASE_URL}data`
 export const TILES_BASE: string = (import.meta.env.VITE_TILES_BASE as string | undefined) ?? '/tiles'
@@ -150,4 +150,16 @@ export async function loadValidation(): Promise<Validation | null> {
   } catch {
     return null
   }
+}
+
+const saCache = new Map<string, Promise<AssessmentFile>>()
+/** Estimated special assessments for one county (loaded once, on first parcel click there). */
+export function loadAssessments(file: string): Promise<AssessmentFile> {
+  let p = saCache.get(file)
+  if (!p) {
+    p = getJSON<AssessmentFile>(file)
+    p.catch(() => saCache.delete(file))
+    saCache.set(file, p)
+  }
+  return p
 }

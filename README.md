@@ -13,7 +13,7 @@ This is a parcel-level map of TY2026 and TY2025 general property taxes in Gallat
   - the distribution of added cost per residential property
   - the taxable-base split
   - a choropleth of the added burden
-- **Scope:** general property taxes only. Special assessments and fees, and overlay mills (conservation, open-space bond, zoning), are excluded. Personal and centrally assessed property is not mapped.
+- **Scope:** general property taxes. Special assessments are estimated separately for the parcel panel and the "Total bill (est.)" map (Bozeman maintenance assessments, Gallatin water quality fee, Billings street maintenance districts; see `pipeline/09_assessments.py`) and never enter the mill math. Overlay mills and other assessments are excluded. Personal and centrally assessed property is not mapped.
 
 Validation results are in [VALIDATION.md](VALIDATION.md); the About modal on the site shows the county-wide checks. See PLAN.md for the full design.
 
