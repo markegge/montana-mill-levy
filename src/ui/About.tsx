@@ -84,6 +84,17 @@ revenue at N mills = value of a mill × N`}</pre>
           </p>
 
           <p>
+            <b>TIF capture (estimate).</b> Choosing a TIF district shows its taxable value, an estimated base and increment, the average mills levied,
+            and the estimated dollars the TIF captures each year. Increment = taxable value × the district's increment share (above). Captured =
+            general tax on that increment, less the 6 university and 1.5 vo-tech mills, which are billed separately on the increment and do not go to
+            the TIF. The increment comes from DOR's certified figure, which also counts personal and centrally assessed property, spread over the mapped
+            parcels, so a district total approximates its whole capture (Billings: within about 15% of the city's FY2026 budget for Downtown and East
+            Billings) while a single parcel's figure leans high. Sampled Billings statements put real-property increment at roughly 39–46% of taxable
+            value. The state entitlement share some districts receive is not included. Bozeman's six districts use one city-wide share because no per-district base
+            values are available in ORION, so the split among them is approximate while the Bozeman total matches DOR's certified increment.
+            Mandeville Farm (2007–2016) has ended and captures nothing. Each parcel's panel shows the same estimate for that bill.
+          </p>
+          <p>
             <b>Levy base.</b> The value of a mill counts mapped real property only. Inside TIF (urban renewal) districts, mills levied on the increment
             above the base year go to the TIF, so the calculator also shows a net figure with the estimated increment removed. Bozeman and Belgrade have
             TIF districts. Billings has three (Expanded North 27th Street/Downtown, East Billings, South Billings Boulevard), Laurel has one, and

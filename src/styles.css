@@ -505,3 +505,42 @@ h1, h2, h3 { margin: 0; }
 
 .picker-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .linkish.small { font-size: 11.5px; text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+
+/* Area dropdown */
+.area-combo input { padding-right: 34px; cursor: pointer; }
+.area-combo.is-open input { cursor: text; }
+.combo-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: 0; background: none;
+  color: var(--ink-3); cursor: pointer; display: grid; place-items: center; border-radius: 999px;
+}
+.combo-toggle svg { width: 12px; height: 12px; transition: transform 0.12s; }
+.area-combo.is-open .combo-toggle svg { transform: rotate(180deg); }
+.area-list { max-height: min(420px, 55vh); overscroll-behavior: contain; }
+.combo-scope { display: flex; margin: 2px 2px 6px; }
+.combo-scope button { flex: 1; }
+.combo-sec {
+  position: sticky; top: -4px; background: #fff; z-index: 1; padding: 8px 8px 3px; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3);
+}
+.combo-sec span { font-weight: 400; margin-left: 4px; }
+.combo-opt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.combo-opt small { color: var(--ink-3); font-size: 11px; white-space: nowrap; }
+.combo-opt.active { background: var(--paper-2); }
+.combo-opt.current span { font-weight: 600; color: var(--navy); }
+.combo-opt.ended span { color: var(--ink-3); }
+.combo-else { display: block; margin: 6px 8px 4px; }
+@media (max-width: 767px) {
+  .area-combo input { font-size: 16px; } /* no iOS zoom on focus */
+  .combo-opt { padding: 10px 8px; }
+}
+
+/* TIF capture */
+.tif-capture { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper-2); }
+.tif-capture .est { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--ink-3); margin-left: 4px; }
+.tif-table th.cur { color: var(--navy); }
+.tif-capture p { margin: 6px 0 0; }
+.tif-line { margin: 8px 0 0; padding: 7px 10px; background: var(--paper-2); border-radius: 6px; }
+.outputs section.tif-capture, .calc-body section.tif-capture { padding: 10px 12px; }
+.tif-table { font-size: 12px; }
+.tif-table td.r, .tif-table th.r { padding-left: 6px; }
+@media (max-width: 767px) { .tif-table { font-size: 11.5px; } }

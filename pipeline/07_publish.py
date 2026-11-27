@@ -6,6 +6,7 @@ production tiles live on R2).
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -66,6 +67,8 @@ TIF_JURIS = {
     "gallatin": [("BOZEMAN", r"^06-0350T"), ("BELGRAD", r"^06-0368T")],
     "yellowstone": [("BLGS", r"^03-(0965T|09653A|0981T)"), ("LAUREL", r"^03-0970TI"), ("*REST", r"^03-1241TF")],
 }
+# Jurisdictions whose TIFs share one blended increment share (no per-district base values available).
+TIF_BLENDED = {"gallatin": ("BOZEMAN",)}
 # Per-district split of a jurisdiction's certified TIF increment (key in tif_increments_<county>.json -> levy regex).
 TIF_SPLIT = {
     "yellowstone": {"BLGS": {"n27": r"^03-09653A", "east": r"^03-0965T4", "sbburd": r"^03-09(?:65|81)T5"}},
@@ -111,7 +114,18 @@ def tif_ratios(C: County, df: pd.DataFrame, codes: list[str]) -> dict[str, dict[
     return out
 
 
-def district_stats(C: County, df: pd.DataFrame, tif: dict) -> dict:
+TIF_EXEMPT_LINE = re.compile(r"UNIVERSITY|VOCATIONAL|VO-TECH", re.I)
+
+
+def tif_exempt_mills(lev: dict, code: str, y: str) -> float:
+    """Mills a TIF does not capture: the 6 university mills and the 1.5 vo-tech mills (state lines)."""
+    yy = lev["years"][y].get(lev["districts"].get(code, {}).get("base", code))
+    if not yy:
+        return 0.0
+    return sum(l["mills"] for l in yy["lines"] if l.get("group") == "State" and TIF_EXEMPT_LINE.search(l["name"]))
+
+
+def district_stats(C: County, df: pd.DataFrame, tif: dict, lev: dict | None = None) -> dict:
     dist = gpd.read_file(C.derived / "districts.geojson")
     pts = df[df.lon.notna()]
     g = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.lon, pts.lat), crs=4326)
@@ -135,6 +149,10 @@ def district_stats(C: County, df: pd.DataFrame, tif: dict) -> dict:
                 "tif_increment_est": round(tif_inc), "mill_value_net_tif": round((float(s[tv].sum()) - tif_inc) / 1000, 2),
                 "by_cat": {str(k): int(v) for k, v in s.groupby(cat)[tv].sum().items()},
             }
+            if d["type"] == "tifd" and lev is not None:
+                # Captured by the TIF ~ tax on the increment, less the university / vo-tech mills (billed separately)
+                keep = s.levy_code.map(lambda c: 1 - tif_exempt_mills(lev, c, y) / (lev["years"][y].get(lev["districts"].get(c, {}).get("base", c), {}).get("total") or 1))
+                rec[y]["tif_capture_est"] = round(float((s[tax] * s.levy_code.map(lambda c: tif.get(c, {}).get(y, 0.0)) * keep).sum()))
         out[did] = rec
     return out
 
@@ -266,12 +284,18 @@ def main():
         tif = tif_ratios(C, df, lev["codes"])
         for c, r in tif.items():
             slim["districts"][c]["tif_ratio"] = r
+            # "district": the share is this TIF's own; "blended": several TIFs share one jurisdiction-wide share
+            slim["districts"][c]["tif_basis"] = "blended" if any(
+                re.match(pat, c) for j, pat in TIF_JURIS[C.slug] if j in TIF_BLENDED.get(C.slug, ())) else "district"
         dist = json.loads((C.derived / "districts.geojson").read_text())
         for f in dist["features"]:
-            f["properties"] = {k: f["properties"].get(k) for k in ("id", "name", "type", "source", "updated", "county")}
+            pr = f["properties"]
+            f["properties"] = {k: pr.get(k) for k in ("id", "name", "type", "source", "updated", "county")}
+            if pr.get("type") == "tifd":
+                f["properties"].update(tif_status=pr.get("tif_status") or "active", tif_years=pr.get("tif_years"))
             f["properties"]["county"] = C.slug
         feats += dist["features"]
-        st = district_stats(C, df, tif)
+        st = district_stats(C, df, tif, lev)
         (C.derived / "district_stats.json").write_text(json.dumps(st, indent=1))
         stats.update(st)
         condos.update(json.loads((C.derived / "condos.json").read_text()))

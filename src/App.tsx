@@ -155,7 +155,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!ctrl.current || !selection) return
+    // Wait for the map: a deep link's fit request set before the style loads would otherwise be dropped.
+    if (!ctrl.current || !selection || !mapReady) return
     const county = selection.all && core ? core.meta.counties[selection.counties[0]] : undefined
     ctrl.current.setArea(selection.all ? [] : selection.features, fitNext.current, county?.bbox)
     fitNext.current = false
@@ -354,6 +355,7 @@ export default function App() {
               onShowAdded={onShowAdded}
               collapsed={collapsed}
               onCollapse={setCollapsed}
+              activeCounty={viewCounty ?? selection?.counties[0] ?? 'gallatin'}
             />
           </aside>
         )}

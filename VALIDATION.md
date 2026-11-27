@@ -1,6 +1,6 @@
 # Validation
 
-Generated 2026-11-26 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run per county.
+Generated 2026-11-27 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run per county.
 
 ## Gallatin County
 

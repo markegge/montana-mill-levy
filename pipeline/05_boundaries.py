@@ -69,7 +69,7 @@ def tif_from_levy() -> list[dict]:
         g = pc[m].geometry.make_valid().union_all().buffer(15, join_style="mitre").buffer(-15, join_style="mitre")
         rows.append({"id": f"tifd-{sl}", "name": name, "type": "tifd",
                      "source": f"DOR levy coding (ORION TY2026, {pat.lstrip('^')}; TIFD {dor_id}, {years}) on MSL cadastral parcels",
-                     "updated": "2026-11-06", "geometry": g})
+                     "updated": "2026-11-06", "tif_status": "active", "tif_years": years.split(";")[0], "geometry": g})
         print(f"  {name}: {int(m.sum())} parcels, {g.area / 1e6:.2f} km2")
     return rows
 
@@ -132,8 +132,12 @@ def main():
                 pretty += " TIFD"
             elif typ == "cemetery":
                 pretty = pretty.replace("Cemetary", "Cemetery") + " District"
-            rows.append({"id": f"{typ}-{slug(name)}", "name": pretty, "type": typ, "source": f"MSL layer {layer} ({src})",
-                         "updated": str(upd)[:10], "geometry": r.geometry})
+            row = {"id": f"{typ}-{slug(name)}", "name": pretty, "type": typ, "source": f"MSL layer {layer} ({src})",
+                   "updated": str(upd)[:10], "geometry": r.geometry}
+            if typ == "tifd":
+                row["tif_status"] = "ended" if str(r.get("STATUS") or "").lower() == "terminated" else "active"
+                row["tif_years"] = f"{r.get('ESTABLISHED_YEAR') or '?'}-{r.get('EXPIRATION_YEAR') or '?'}"
+            rows.append(row)
     if C.slug in TIF_FROM_LEVY:
         rows += tif_from_levy()
     out = gpd.GeoDataFrame(rows, geometry="geometry", crs=6514)

@@ -145,3 +145,58 @@ export function taxableBreaks(parcelTaxable: Map<string, number>): number[] {
   for (let i = 1; i < qs.length; i++) if (qs[i] <= qs[i - 1]) qs[i] = qs[i - 1] + 1e-6
   return qs
 }
+
+/** Mills a TIF does not capture: the state university (6) and vo-tech (1.5) lines, billed separately on the increment. */
+export function tifExemptMills(levies: Levies, code: string, year: Year): number {
+  const ly = levies.years[year]?.[levies.districts[code]?.base ?? code]
+  if (!ly) return 0
+  let m = 0
+  for (const l of ly.lines) if (l.group === 'State' && /UNIVERSITY|VOCATIONAL|VO-TECH/i.test(l.name)) m += l.mills
+  return m
+}
+
+/** Share of a property's general tax that the TIF captures: increment share × (1 − exempt mills / total mills). */
+export function tifCaptureShare(levies: Levies, code: string, year: Year): number {
+  const r = levies.districts[code]?.tif_ratio?.[year] ?? 0
+  if (!r) return 0
+  const total = levies.years[year]?.[levies.districts[code]?.base ?? code]?.total
+  return total ? r * (1 - tifExemptMills(levies, code, year) / total) : r
+}
+
+export interface TifSummary {
+  year: Year
+  taxable: number
+  increment: number
+  /** Increment-weighted average of the billed mills */
+  mills: number
+  capture: number
+  /** 'blended' when any of the increment uses a jurisdiction-wide share shared by several TIFs */
+  blended: boolean
+}
+
+/** Estimated base / increment / captured dollars for a selection (meant for TIF districts). */
+export function tifSummary(idx: PropIndex, levies: Levies, rows: Int32Array, year: Year): TifSummary {
+  const tv = idx.tv[year]
+  const tax = idx.tax[year]
+  const ratio = levies.codes.map((c) => levies.districts[c]?.tif_ratio?.[year] ?? 0)
+  const keep = levies.codes.map((c, L) => {
+    if (!ratio[L]) return 0
+    const total = levies.years[year]?.[levies.districts[c]?.base ?? c]?.total
+    return total ? 1 - tifExemptMills(levies, c, year) / total : 1
+  })
+  const blendedL = levies.codes.map((c) => levies.districts[c]?.tif_basis === 'blended')
+  let taxable = 0, inc = 0, cap = 0, millsW = 0, blended = false
+  for (let k = 0; k < rows.length; k++) {
+    const i = rows[k]
+    const v = tv[i]
+    taxable += v
+    const L = idx.levy[i]
+    if (L < 0 || !ratio[L] || !(v > 0)) continue
+    const di = v * ratio[L]
+    inc += di
+    millsW += di * (tax[i] / v) * 1000
+    cap += tax[i] * ratio[L] * keep[L]
+    if (blendedL[L]) blended = true
+  }
+  return { year, taxable, increment: inc, mills: inc ? millsW / inc : 0, capture: cap, blended }
+}

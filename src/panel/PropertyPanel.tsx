@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { loadCondos } from '../data/load'
 import { CAT_LABEL, type CondoUnit, type Condos, type Meta, type Levies, type ParcelProps, type Year } from '../data/types'
 import { fmtInt, fmtMills, fmtPct, fmtUSD, fmtUSD2 } from '../format'
-import { addedTax } from '../calc/stats'
+import { addedTax, tifCaptureShare } from '../calc/stats'
 import type { PickEvent } from '../map/controller'
 import { yf } from '../map/style'
 import { computeBreakdown, formatGeocode, LAND_COLOR, num, STRUCT_COLOR } from './breakdown'
@@ -135,6 +135,8 @@ function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onYe
           <div><span className="label">Per $1k market</span> <b className="mono">{f('eff') ? `$${f('eff').toFixed(2)}` : '—'}</b></div>
         </div>
       </section>
+
+      {district?.tif_ratio?.[year] ? <TifLine levy={levy} tax={bd.tax} tv={tv} year={year} levies={levies} /> : null}
 
       {proposed && <LevyImpact p={p} year={year} tax={bd.tax} proposed={proposed} levies={levies} nUnits={nUnits} />}
 
@@ -297,6 +299,22 @@ function LevyImpact({ p, year, tax, proposed, levies, nUnits }: {
         {tif && ' This parcel is in a TIF district: the bill is the same, but the part levied on the TIF increment goes to the urban renewal district rather than the levying district.'}
       </p>
     </section>
+  )
+}
+
+/** Estimated part of this parcel's bill that the TIF captures. */
+function TifLine({ levy, tax, tv, year, levies }: { levy: string; tax: number; tv: number; year: Year; levies: Levies }) {
+  const d = levies.districts[levy]
+  const r = d?.tif_ratio?.[year] ?? 0
+  if (!(tax > 0) || !r) return null
+  const cap = tax * tifCaptureShare(levies, levy, year)
+  return (
+    <p className="tif-line small">
+      <b>TIF:</b> roughly <b className="mono">{fmtUSD(cap)}</b> of this TY{year} bill goes to the urban renewal district, at the district-average
+      increment share of {fmtPct(r, 0)}{tv > 0 ? ` (${fmtUSD(tv * r)} taxable)` : ''}{d?.tif_basis === 'blended' ? ', a city-wide share across Bozeman\'s TIFs' : ''},
+      less university and vo-tech mills. This parcel's own base may differ, and the average leans high because it also carries personal property's
+      increment; the county statement itemizes the exact TIF lines. The bill is the same either way.
+    </p>
   )
 }
 

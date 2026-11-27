@@ -40,11 +40,11 @@ export interface LevyYear {
 
 export interface Levies {
   codes: string[]
-  districts: Record<string, { base: string; name: string; city_rural: 'City' | 'Rural'; county?: string; tif_ratio?: Partial<Record<Year, number>> }>
+  districts: Record<string, { base: string; name: string; city_rural: 'City' | 'Rural'; county?: string; tif_ratio?: Partial<Record<Year, number>>; tif_basis?: 'district' | 'blended' }>
   years: Record<Year, Record<string, LevyYear>>
 }
 
-export type DistrictProps = { id: string; name: string; type: string; county?: string; source?: string }
+export type DistrictProps = { id: string; name: string; type: string; county?: string; source?: string; tif_status?: 'active' | 'ended'; tif_years?: string }
 export type DistrictFeature = Feature<Polygon | MultiPolygon, DistrictProps>
 export type Districts = FeatureCollection<Polygon | MultiPolygon, DistrictProps>
 
@@ -55,6 +55,7 @@ export interface DistrictYearStats {
   n_parcels?: number
   tif_increment_est?: number
   mill_value_net_tif?: number
+  tif_capture_est?: number
   n_res: number
   hh: number
   median_res_taxable: number
