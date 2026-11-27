@@ -310,10 +310,10 @@ function TifLine({ levy, tax, tv, year, levies }: { levy: string; tax: number; t
   const cap = tax * tifCaptureShare(levies, levy, year)
   return (
     <p className="tif-line small">
-      <b>TIF:</b> roughly <b className="mono">{fmtUSD(cap)}</b> of this TY{year} bill goes to the urban renewal district, at the district-average
-      increment share of {fmtPct(r, 0)}{tv > 0 ? ` (${fmtUSD(tv * r)} taxable)` : ''}{d?.tif_basis === 'blended' ? ', a city-wide share across Bozeman\'s TIFs' : ''},
-      less university and vo-tech mills. This parcel's own base may differ, and the average leans high because it also carries personal property's
-      increment; the county statement itemizes the exact TIF lines. The bill is the same either way.
+      <b>TIF:</b> roughly <b className="mono">{fmtUSD(cap)}</b> of this TY{year} bill goes to the urban renewal district, at the district's
+      typical increment share of {fmtPct(r, 0)}{tv > 0 ? ` (${fmtUSD(tv * r)} taxable)` : ''}{d?.tif_basis === 'blended' ? ', a city-wide share across Bozeman\'s TIFs' : d?.tif_basis === 'bills' ? ' from sampled county statements' : ''},
+      less university and vo-tech mills. Each property has its own base, so this parcel's actual figure can differ; the county statement
+      itemizes it. The bill is the same either way.
     </p>
   )
 }

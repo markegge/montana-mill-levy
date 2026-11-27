@@ -74,6 +74,9 @@ TIF_SPLIT = {
     "yellowstone": {"BLGS": {"n27": r"^03-09653A", "east": r"^03-0965T4", "sbburd": r"^03-09(?:65|81)T5"}},
 }
 COUNTY_JURIS = {"gallatin": "CNTYWID", "yellowstone": "COWDLVY"}
+_CAL_PATH = ROOT / "data" / "reference" / "tif_calibration.json"
+TIF_CAL = json.loads(_CAL_PATH.read_text()) if _CAL_PATH.exists() else {}
+TIF_FACTOR: dict[str, dict[str, float]] = {}  # levy code -> year -> certified / real-property increment
 CITY_JURIS = {"gallatin": ["BOZEMAN", "BELGRAD"], "yellowstone": ["BLGS", "LAUREL"]}
 
 
@@ -90,6 +93,18 @@ def tif_ratios(C: County, df: pd.DataFrame, codes: list[str]) -> dict[str, dict[
                 inc = cv[y][juris]["values"].get("TIF Increment - Taxable Value") or 0
                 listed += inc
             cs = [c for c in codes if re.match(pat, c)]
+            cal = TIF_CAL.get(C.slug, {})
+            keyof = {c: next((k for k, v in cal.items() if isinstance(v, dict) and re.match(v["levy_pattern"], c)), None) for c in cs}
+            if cs and all(keyof[c] and y in cal[keyof[c]] for c in cs):
+                # Real-property share per district from sampled Treasurer statements (tif_calibrate.py). The rest of the
+                # jurisdiction's certified increment (personal / centrally assessed property) is carried as a factor
+                # used only for district capture totals: capture = real-property capture x factor.
+                real = sum(min(1.0, cal[keyof[c]][y]["share"]) * float(df[df.levy_code == c][tvcol].sum()) for c in cs)
+                f = inc / real if real > 0 else 1.0
+                for c in cs:
+                    out.setdefault(c, {})[y] = round(float(min(1.0, cal[keyof[c]][y]["share"])), 6)
+                    TIF_FACTOR.setdefault(c, {})[y] = round(float(f), 4)
+                continue
             split = TIF_SPLIT.get(C.slug, {}).get(juris)
             if split:
                 # Several TIF districts share one certified increment: give each its own share (from
@@ -152,7 +167,10 @@ def district_stats(C: County, df: pd.DataFrame, tif: dict, lev: dict | None = No
             if d["type"] == "tifd" and lev is not None:
                 # Captured by the TIF ~ tax on the increment, less the university / vo-tech mills (billed separately)
                 keep = s.levy_code.map(lambda c: 1 - tif_exempt_mills(lev, c, y) / (lev["years"][y].get(lev["districts"].get(c, {}).get("base", c), {}).get("total") or 1))
-                rec[y]["tif_capture_est"] = round(float((s[tax] * s.levy_code.map(lambda c: tif.get(c, {}).get(y, 0.0)) * keep).sum()))
+                fac = s.levy_code.map(lambda c: TIF_FACTOR.get(c, {}).get(y, 1.0))
+                real_cap = s[tax] * s.levy_code.map(lambda c: tif.get(c, {}).get(y, 0.0)) * keep
+                rec[y]["tif_capture_real_est"] = round(float(real_cap.sum()))
+                rec[y]["tif_capture_est"] = round(float((real_cap * fac).sum()))
         out[did] = rec
     return out
 
@@ -285,8 +303,12 @@ def main():
         for c, r in tif.items():
             slim["districts"][c]["tif_ratio"] = r
             # "district": the share is this TIF's own; "blended": several TIFs share one jurisdiction-wide share
-            slim["districts"][c]["tif_basis"] = "blended" if any(
-                re.match(pat, c) for j, pat in TIF_JURIS[C.slug] if j in TIF_BLENDED.get(C.slug, ())) else "district"
+            if c in TIF_FACTOR:
+                slim["districts"][c]["tif_basis"] = "bills"
+                slim["districts"][c]["tif_total_factor"] = TIF_FACTOR[c]
+            else:
+                slim["districts"][c]["tif_basis"] = "blended" if any(
+                    re.match(pat, c) for j, pat in TIF_JURIS[C.slug] if j in TIF_BLENDED.get(C.slug, ())) else "district"
         dist = json.loads((C.derived / "districts.geojson").read_text())
         for f in dist["features"]:
             pr = f["properties"]

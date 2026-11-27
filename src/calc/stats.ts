@@ -166,12 +166,19 @@ export function tifCaptureShare(levies: Levies, code: string, year: Year): numbe
 export interface TifSummary {
   year: Year
   taxable: number
+  /** Real-property increment (taxable value x the district's share) */
   increment: number
+  /** Personal / centrally assessed increment: the jurisdiction's certified increment not found on real property */
+  incrementOther: number
   /** Increment-weighted average of the billed mills */
   mills: number
+  /** Captured from real property only, and in total (scaled to the certified increment) */
+  captureReal: number
   capture: number
   /** 'blended' when any of the increment uses a jurisdiction-wide share shared by several TIFs */
   blended: boolean
+  /** true when every share comes from sampled Treasurer statements */
+  fromBills: boolean
 }
 
 /** Estimated base / increment / captured dollars for a selection (meant for TIF districts). */
@@ -179,24 +186,30 @@ export function tifSummary(idx: PropIndex, levies: Levies, rows: Int32Array, yea
   const tv = idx.tv[year]
   const tax = idx.tax[year]
   const ratio = levies.codes.map((c) => levies.districts[c]?.tif_ratio?.[year] ?? 0)
+  const factor = levies.codes.map((c) => levies.districts[c]?.tif_total_factor?.[year] ?? 1)
   const keep = levies.codes.map((c, L) => {
     if (!ratio[L]) return 0
     const total = levies.years[year]?.[levies.districts[c]?.base ?? c]?.total
     return total ? 1 - tifExemptMills(levies, c, year) / total : 1
   })
-  const blendedL = levies.codes.map((c) => levies.districts[c]?.tif_basis === 'blended')
-  let taxable = 0, inc = 0, cap = 0, millsW = 0, blended = false
+  const basis = levies.codes.map((c) => levies.districts[c]?.tif_basis)
+  let taxable = 0, inc = 0, other = 0, capR = 0, cap = 0, millsW = 0, blended = false, bills = true, any = false
   for (let k = 0; k < rows.length; k++) {
     const i = rows[k]
     const v = tv[i]
     taxable += v
     const L = idx.levy[i]
     if (L < 0 || !ratio[L] || !(v > 0)) continue
+    any = true
     const di = v * ratio[L]
     inc += di
+    other += di * (factor[L] - 1)
     millsW += di * (tax[i] / v) * 1000
-    cap += tax[i] * ratio[L] * keep[L]
-    if (blendedL[L]) blended = true
+    const c = tax[i] * ratio[L] * keep[L]
+    capR += c
+    cap += c * factor[L]
+    if (basis[L] === 'blended') blended = true
+    if (basis[L] !== 'bills') bills = false
   }
-  return { year, taxable, increment: inc, mills: inc ? millsW / inc : 0, capture: cap, blended }
+  return { year, taxable, increment: inc, incrementOther: other, mills: inc ? millsW / inc : 0, captureReal: capR, capture: cap, blended, fromBills: any && bills }
 }

@@ -1,0 +1,341 @@
+{
+ "_method": "itemize the 6 university mills on the TIF increment separately (Yellowstone: line \"TIDU\"; Gallatin: line\n\"Univ 6 Mill %exmt Tif\"), so a property's real increment = that amount / 0.006. Per district and tax year:\n  * frame: properties coded to the district's levy codes with taxable value > 0 (ORION, that tax year);\n  * stratified by levy code (taxable value-proportional allocation, at least 5 per code); within a code the largest\n    properties are taken with certainty (taxable value >= code total / n), the rest by simple random sample;\n  * estimate: certainty increments + (remaining taxable value) x (sample increment / sample taxable value);\n    share = estimated increment / frame taxable value; 90% interval by bootstrap over the random part.\nGallatin statements carry both TY2026 and TY2025, so one sample serves both years; Yellowstone needs one per year.",
+ "yellowstone": {
+  "n27": {
+   "levy_pattern": "^03-09653A",
+   "2026": {
+    "share": 0.4577,
+    "ci90": [
+     0.4555,
+     0.4594
+    ],
+    "n": 50,
+    "n_certainty": 6,
+    "frame_properties": 468,
+    "frame_taxable": 6000806,
+    "source": "Yellowstone County Treasurer TY2026 statements",
+    "skipped_errors": 0
+   },
+   "2025": {
+    "share": 0.4846,
+    "ci90": [
+     0.4846,
+     0.4846
+    ],
+    "n": 50,
+    "n_certainty": 7,
+    "frame_properties": 471,
+    "frame_taxable": 6241183,
+    "source": "Yellowstone County Treasurer TY2025 statements",
+    "skipped_errors": 0
+   }
+  },
+  "east": {
+   "levy_pattern": "^03-0965T4",
+   "2026": {
+    "share": 0.3881,
+    "ci90": [
+     0.3881,
+     0.3881
+    ],
+    "n": 50,
+    "n_certainty": 2,
+    "frame_properties": 374,
+    "frame_taxable": 2885285,
+    "source": "Yellowstone County Treasurer TY2026 statements",
+    "skipped_errors": 0
+   },
+   "2025": {
+    "share": 0.3768,
+    "ci90": [
+     0.3768,
+     0.3768
+    ],
+    "n": 50,
+    "n_certainty": 2,
+    "frame_properties": 373,
+    "frame_taxable": 2938215,
+    "source": "Yellowstone County Treasurer TY2025 statements",
+    "skipped_errors": 0
+   }
+  },
+  "sbburd": {
+   "levy_pattern": "^03-09(?:65|81)T5",
+   "2026": {
+    "share": 0.3957,
+    "ci90": [
+     0.394,
+     0.3984
+    ],
+    "n": 50,
+    "n_certainty": 1,
+    "frame_properties": 3774,
+    "frame_taxable": 17871383,
+    "source": "Yellowstone County Treasurer TY2026 statements",
+    "skipped_errors": 0
+   },
+   "2025": {
+    "share": 0.5105,
+    "ci90": [
+     0.5103,
+     0.5106
+    ],
+    "n": 49,
+    "n_certainty": 3,
+    "frame_properties": 2341,
+    "frame_taxable": 12223345,
+    "source": "Yellowstone County Treasurer TY2025 statements",
+    "skipped_errors": 1
+   }
+  },
+  "laurel": {
+   "levy_pattern": "^03-0970TI",
+   "2026": {
+    "share": 0.647,
+    "ci90": [
+     0.6454,
+     0.6501
+    ],
+    "n": 50,
+    "n_certainty": 6,
+    "frame_properties": 309,
+    "frame_taxable": 2782586,
+    "source": "Yellowstone County Treasurer TY2026 statements",
+    "skipped_errors": 0
+   },
+   "2025": {
+    "share": 0.653,
+    "ci90": [
+     0.6513,
+     0.6554
+    ],
+    "n": 50,
+    "n_certainty": 8,
+    "frame_properties": 308,
+    "frame_taxable": 2802380,
+    "source": "Yellowstone County Treasurer TY2025 statements",
+    "skipped_errors": 0
+   }
+  },
+  "lockwood": {
+   "levy_pattern": "^03-1241TF",
+   "2026": {
+    "share": 0.4561,
+    "ci90": [
+     0.4561,
+     0.4561
+    ],
+    "n": 36,
+    "n_certainty": 6,
+    "frame_properties": 37,
+    "frame_taxable": 972101,
+    "source": "Yellowstone County Treasurer TY2026 statements",
+    "skipped_errors": 1
+   },
+   "2025": {
+    "share": 0.3931,
+    "ci90": [
+     0.3931,
+     0.3931
+    ],
+    "n": 36,
+    "n_certainty": 6,
+    "frame_properties": 37,
+    "frame_taxable": 868752,
+    "source": "Yellowstone County Treasurer TY2025 statements",
+    "skipped_errors": 1
+   }
+  }
+ },
+ "gallatin": {
+  "bzn-downtown": {
+   "levy_pattern": "^06-0350T1",
+   "2026": {
+    "share": 0.9145,
+    "ci90": [
+     0.9145,
+     0.9145
+    ],
+    "n": 50,
+    "n_certainty": 5,
+    "frame_properties": 497,
+    "frame_taxable": 15256293,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.9143,
+    "ci90": [
+     0.914,
+     0.9145
+    ],
+    "n": 50,
+    "n_certainty": 5,
+    "frame_properties": 497,
+    "frame_taxable": 14981848,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "bzn-northeast": {
+   "levy_pattern": "^06-0350T2",
+   "2026": {
+    "share": 0.8001,
+    "ci90": [
+     0.8001,
+     0.8001
+    ],
+    "n": 50,
+    "n_certainty": 10,
+    "frame_properties": 161,
+    "frame_taxable": 2053034,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.784,
+    "ci90": [
+     0.7838,
+     0.7844
+    ],
+    "n": 50,
+    "n_certainty": 10,
+    "frame_properties": 161,
+    "frame_taxable": 1890371,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "bzn-midtown": {
+   "levy_pattern": "^06-0350T3",
+   "2026": {
+    "share": 0.6071,
+    "ci90": [
+     0.6071,
+     0.6071
+    ],
+    "n": 50,
+    "n_certainty": 9,
+    "frame_properties": 346,
+    "frame_taxable": 8752456,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.6088,
+    "ci90": [
+     0.6088,
+     0.6088
+    ],
+    "n": 50,
+    "n_certainty": 9,
+    "frame_properties": 346,
+    "frame_taxable": 8364288,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "bzn-northpark": {
+   "levy_pattern": "^06-0350T4",
+   "2026": {
+    "share": 0.54,
+    "ci90": [
+     0.54,
+     0.54
+    ],
+    "n": 12,
+    "n_certainty": 4,
+    "frame_properties": 12,
+    "frame_taxable": 325409,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.2913,
+    "ci90": [
+     0.2913,
+     0.2913
+    ],
+    "n": 12,
+    "n_certainty": 4,
+    "frame_properties": 12,
+    "frame_taxable": 145640,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "bzn-southtech": {
+   "levy_pattern": "^06-0350T5",
+   "2026": {
+    "share": 1.0322,
+    "ci90": [
+     0.9996,
+     1.0415
+    ],
+    "n": 3,
+    "n_certainty": 1,
+    "frame_properties": 3,
+    "frame_taxable": 1085363,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 1.0418,
+    "ci90": [
+     0.9996,
+     1.054
+    ],
+    "n": 3,
+    "n_certainty": 1,
+    "frame_properties": 3,
+    "frame_taxable": 902837,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "bzn-poleyard": {
+   "levy_pattern": "^06-0350T6",
+   "2026": {
+    "share": 0.5059,
+    "ci90": [
+     0.4968,
+     0.5191
+    ],
+    "n": 50,
+    "n_certainty": 12,
+    "frame_properties": 60,
+    "frame_taxable": 1410197,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.5692,
+    "ci90": [
+     0.5524,
+     0.5905
+    ],
+    "n": 50,
+    "n_certainty": 12,
+    "frame_properties": 60,
+    "frame_taxable": 1512206,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  },
+  "belgrade": {
+   "levy_pattern": "^06-0368T1",
+   "2026": {
+    "share": 0.4631,
+    "ci90": [
+     0.4492,
+     0.4933
+    ],
+    "n": 41,
+    "n_certainty": 5,
+    "frame_properties": 369,
+    "frame_taxable": 3534957,
+    "source": "Gallatin County iTax TY2026 statements"
+   },
+   "2025": {
+    "share": 0.42,
+    "ci90": [
+     0.4081,
+     0.446
+    ],
+    "n": 41,
+    "n_certainty": 5,
+    "frame_properties": 369,
+    "frame_taxable": 3174135,
+    "source": "Gallatin County iTax TY2026 statements"
+   }
+  }
+ }
+}

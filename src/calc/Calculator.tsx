@@ -635,16 +635,20 @@ function TifCapture({ group, idx, levies, rows, year }: { group: DistrictGroup; 
           <tr><td>Increment (est.)</td>{sums.map((s) => <td key={s.year} className="r mono">{fmtUSDShort(s.increment)}</td>)}</tr>
           <tr><td className="muted">Increment share</td>{sums.map((s) => <td key={s.year} className="r mono muted">{s.taxable ? fmtPct(s.increment / s.taxable, 0) : '—'}</td>)}</tr>
           <tr><td>Mills levied (avg.)</td>{sums.map((s) => <td key={s.year} className="r mono">{s.mills ? s.mills.toFixed(1) : '—'}</td>)}</tr>
+          <tr><td>Captured from real property</td>{sums.map((s) => <td key={s.year} className="r mono">{fmtUSDShort(s.captureReal)}</td>)}</tr>
+          {sums.some((s) => s.incrementOther > 0) && (
+            <tr><td className="muted">+ personal &amp; utility property</td>{sums.map((s) => <td key={s.year} className="r mono muted">{fmtUSDShort(s.capture - s.captureReal)}</td>)}</tr>
+          )}
           <tr className="net"><td>Captured by the TIF (est.)</td>{sums.map((s) => <td key={s.year} className="r mono">{fmtUSDShort(s.capture)}/yr</td>)}</tr>
         </tbody>
       </table>
       <p className="small muted">
-        Tax on the estimated increment, less the 6 university and 1.5 vo-tech mills (billed separately). The increment comes from DOR's certified
-        figure, which also counts personal and centrally assessed property, spread over the mapped parcels: the total approximates the district's
-        whole capture, but it is not a parcel-by-parcel sum. The state entitlement share some districts also receive is not included.
+        Increment share from a sample of county tax statements, which list each property's TIF increment. Captured = tax on that
+        increment, less the 6 university and 1.5 vo-tech mills (billed separately). The personal &amp; utility line is the rest of DOR's
+        certified increment for the city (or county) not found on real property, split in proportion. The state entitlement share is not included.
         {blended
-          ? ' Bozeman\'s six districts share one city-wide increment share (DOR certified), so the split between them is approximate. Their combined total matches DOR\'s certified Bozeman increment.'
-          : ' Uses this district\'s own increment share.'}{' '}See About for the method.
+          ? ' Bozeman\'s six districts share one city-wide increment share (DOR certified), so the split between them is approximate.'
+          : ''}{' '}See About for the method.
       </p>
     </section>
   )

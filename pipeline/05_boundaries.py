@@ -57,6 +57,20 @@ TIF_FROM_LEVY = {
     ],
 }
 
+# MSL TIF polygons that disagree with DOR levy coding: keep MSL's name and dates, redraw the geometry from the
+# parcels coded to the district (same 15 m closing). Midtown's MSL shape misses 79 of the 252 parcels coded 06-0350T3.
+TIF_REDRAW = {
+    "gallatin": {"bozeman-midtown-fka-north-7th-corridor": r"^06-0350T3"},
+}
+
+
+def levy_geometry(pat: str):
+    pc = gpd.read_parquet(D / "parcels.parquet", columns=["levy", "geometry"]).to_crs(6514)
+    m = pc["levy"].astype(str).str.match(pat)
+    if not m.any():
+        raise SystemExit(f"no parcels coded {pat}")
+    return pc[m].geometry.make_valid().union_all().buffer(15, join_style="mitre").buffer(-15, join_style="mitre"), int(m.sum())
+
 
 def tif_from_levy() -> list[dict]:
     pc = gpd.read_parquet(D / "parcels.parquet", columns=["levy", "geometry"]).to_crs(6514)
@@ -134,6 +148,11 @@ def main():
                 pretty = pretty.replace("Cemetary", "Cemetery") + " District"
             row = {"id": f"{typ}-{slug(name)}", "name": pretty, "type": typ, "source": f"MSL layer {layer} ({src})",
                    "updated": str(upd)[:10], "geometry": r.geometry}
+            if typ == "tifd" and slug(name) in TIF_REDRAW.get(C.slug, {}):
+                pat = TIF_REDRAW[C.slug][slug(name)]
+                row["geometry"], npar = levy_geometry(pat)
+                row["source"] = f"DOR levy coding (ORION TY2026, {pat.lstrip('^')}) on MSL cadastral parcels; name and dates MSL layer 15"
+                print(f"  redrew {pretty} from {npar} parcels coded {pat}")
             if typ == "tifd":
                 row["tif_status"] = "ended" if str(r.get("STATUS") or "").lower() == "terminated" else "active"
                 row["tif_years"] = f"{r.get('ESTABLISHED_YEAR') or '?'}-{r.get('EXPIRATION_YEAR') or '?'}"

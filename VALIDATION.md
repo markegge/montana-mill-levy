@@ -27,8 +27,8 @@ Generated 2026-11-27 by `pipeline/08_validate.py`. Gates per PLAN.md §9, run pe
 | V7-RGH9979-2026 | Real bill RGH9979 TY2026 (OAK, Bozeman) | mills 531.990 | tax $82.46 mills 531.990 taxable $155 (ORION TaxAmount $82.46, TotalMills 531.990) | **PASS** |
 | V8 | Panel arithmetic: Σ levy line $ == parcel tax (200 random parcels, TY2026) | ±$0.05 | max error $0.00 unrounded; $0.09 after per-line cent rounding (200 parcels) | **PASS** |
 | V9 | Class-rate reproduction: TY2026 homestead residential taxable == tiered formula (median $378,000; blended rate rounded to 0.01%) | ±$3 on >= 98% | 99.66% of 26,600 properties | **PASS** |
-| V10-2026 | GVUTD value of 1 mill TY2026 (mapped real property) | $250k–$400k | $388,022.65 (taxable $388,022,647; net of est. TIF increment $362,546.30) | **PASS** |
-| V10-2025 | GVUTD value of 1 mill TY2025 (mapped real property) | $250k–$400k | $348,659.63 (taxable $348,659,630; net of est. TIF increment $323,544.86) | **PASS** |
+| V10-2026 | GVUTD value of 1 mill TY2026 (mapped real property) | $250k–$400k | $388,022.65 (taxable $388,022,647; net of est. TIF increment $363,390.81) | **PASS** |
+| V10-2025 | GVUTD value of 1 mill TY2025 (mapped real property) | $250k–$400k | $348,659.63 (taxable $348,659,630; net of est. TIF increment $325,101.68) | **PASS** |
 | V11 | Building allocation: Σ footprint structure tax == Σ parcel structure tax (parcels with footprints) | exact (±$1 rounding) | $206,335,045.18 vs $206,335,046.01 | **PASS** |
 | V12-2026 | Independent spot check TY2026: app tax vs Treasurer bill, 40 random properties | to the cent | 40/40 exact | **PASS** |
 | V12-2025 | Independent spot check TY2025: app tax vs Treasurer bill, 40 random properties | to the cent | 40/40 exact | **PASS** |

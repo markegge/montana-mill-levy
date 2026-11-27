@@ -40,7 +40,7 @@ export interface LevyYear {
 
 export interface Levies {
   codes: string[]
-  districts: Record<string, { base: string; name: string; city_rural: 'City' | 'Rural'; county?: string; tif_ratio?: Partial<Record<Year, number>>; tif_basis?: 'district' | 'blended' }>
+  districts: Record<string, { base: string; name: string; city_rural: 'City' | 'Rural'; county?: string; tif_ratio?: Partial<Record<Year, number>>; tif_basis?: 'district' | 'blended' | 'bills'; tif_total_factor?: Partial<Record<Year, number>> }>
   years: Record<Year, Record<string, LevyYear>>
 }
 
@@ -56,6 +56,7 @@ export interface DistrictYearStats {
   tif_increment_est?: number
   mill_value_net_tif?: number
   tif_capture_est?: number
+  tif_capture_real_est?: number
   n_res: number
   hh: number
   median_res_taxable: number

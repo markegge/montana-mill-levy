@@ -84,27 +84,29 @@ revenue at N mills = value of a mill × N`}</pre>
           </p>
 
           <p>
-            <b>TIF capture (estimate).</b> Choosing a TIF district shows its taxable value, an estimated base and increment, the average mills levied,
-            and the estimated dollars the TIF captures each year. Increment = taxable value × the district's increment share (above). Captured =
-            general tax on that increment, less the 6 university and 1.5 vo-tech mills, which are billed separately on the increment and do not go to
-            the TIF. The increment comes from DOR's certified figure, which also counts personal and centrally assessed property, spread over the mapped
-            parcels, so a district total approximates its whole capture (Billings: within about 15% of the city's FY2026 budget for Downtown and East
-            Billings) while a single parcel's figure leans high. Sampled Billings statements put real-property increment at roughly 39–46% of taxable
-            value. The state entitlement share some districts receive is not included. Bozeman's six districts use one city-wide share because no per-district base
-            values are available in ORION, so the split among them is approximate while the Bozeman total matches DOR's certified increment.
-            Mandeville Farm (2007–2016) has ended and captures nothing. Each parcel's panel shows the same estimate for that bill.
+            <b>Levy base.</b> The value of a mill counts mapped real property only. Inside TIF (urban renewal) districts, mills levied on the increment
+            above the base year go to the TIF, so the calculator also shows a net figure with the increment removed. Gallatin County has eight TIF
+            districts on the map (six in Bozeman, one in Belgrade, and Mandeville Farm, which ended in 2016). Yellowstone has three in Billings
+            (Expanded North 27th Street/Downtown, East Billings, South Billings Boulevard), one in Laurel and the Lockwood TEDD. Personal property and
+            centrally assessed utilities and railroads are also taxed but are not mapped. Per DOR certified values they add about 7% to Gallatin
+            County's taxable value and about 26% to Yellowstone County's. The calculator shows their approximate effect.
           </p>
           <p>
-            <b>Levy base.</b> The value of a mill counts mapped real property only. Inside TIF (urban renewal) districts, mills levied on the increment
-            above the base year go to the TIF, so the calculator also shows a net figure with the estimated increment removed. Bozeman and Belgrade have
-            TIF districts. Billings has three (Expanded North 27th Street/Downtown, East Billings, South Billings Boulevard), Laurel has one, and
-            the county has the Lockwood TEDD. In Billings each district gets its own share of the city's DOR-certified TIF increment (TY2026:
-            Downtown 59%, South Billings Boulevard 49%, East Billings 47% of mapped taxable value), weighted by base vs increment from DOR's ORION
-            database (East Billings, where ORION has no base values, from the city's{' '}
-            <a href="https://public.destinyhosted.com/bilmtdocs/2025/SPC/20250603_1940/11592_FY2026_Urban_Renewal_Funds_Wyeth.pdf" target="_blank" rel="noreferrer">FY2026 urban renewal budget</a>)
-            and scaled so the three add up to the certified city total. Laurel and Lockwood use their own certified increments. Personal property and centrally assessed utilities and railroads are also taxed but are
-            not mapped. Per DOR certified values they add about 7% to Gallatin County's taxable value and about 26% to Yellowstone County's. The
-            calculator shows their approximate effect.
+            <b>TIF increment shares.</b> County tax statements for TIF properties itemize the 6 university mills levied on the increment
+            (Yellowstone: line TIDU; Gallatin: "Univ 6 Mill %exmt Tif"), so each statement shows that property's increment (amount ÷ 0.006). The
+            Treasurers apply one increment percentage per district to every property, so a sample recovers it almost exactly: up to 50 statements per
+            district and tax year (all properties where there are fewer), chosen at random within each levy district with the largest properties
+            always included. Those percentages set the increment on real property, which drives the net-of-TIF value of a mill and each
+            parcel's TIF line. A few small districts are noisier. South Bozeman's three properties imply more than 100% and are capped at 100%.
+          </p>
+          <p>
+            <b>TIF capture (estimate).</b> Choosing a TIF district shows its taxable value, base and increment, the average mills, and the dollars the
+            TIF captures each year: tax on the increment, less the 6 university and 1.5 vo-tech mills (billed separately, not kept by the TIF). DOR's
+            certified increment for each city (and, for Lockwood, the rest of the county) also covers personal and centrally assessed property.
+            The part not found on mapped real property is added to that jurisdiction's districts in proportion to their real-property
+            increment, so the district totals add up to the certified figure. The state entitlement share some districts receive is not included,
+            and city budgets are set before the year's certified values, so they differ somewhat. Mandeville Farm (2007–2016) has ended and
+            captures nothing.
           </p>
 
           <h3>Data vintages</h3>
