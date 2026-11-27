@@ -471,7 +471,7 @@ h1, h2, h3 { margin: 0; }
 .county-switch button { white-space: nowrap; }
 
 /* ---------- address search ---------- */
-.search { position: relative; flex: 1 1 260px; max-width: 380px; min-width: 200px; }
+.search { position: relative; flex: 1 1 380px; max-width: 460px; min-width: 300px; }
 .search input {
   width: 100%; border: 1.5px solid var(--rule-strong); border-radius: 999px; background: #fff;
   padding: 8px 14px 8px 34px; font-size: 13.5px; color: var(--ink);
@@ -544,3 +544,28 @@ h1, h2, h3 { margin: 0; }
 .tif-table { font-size: 12px; }
 .tif-table td.r, .tif-table th.r { padding-left: 6px; }
 @media (max-width: 767px) { .tif-table { font-size: 11.5px; } }
+
+/* Unified search sections */
+.search-sec {
+  position: sticky; top: 0; z-index: 1; background: #fff; padding: 8px 10px 3px; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3);
+}
+.search-pop > div[role='listbox'] { max-height: min(460px, 65vh); overflow-y: auto; padding: 0 4px 4px; }
+.search-opt.ended .so-main { color: var(--ink-3); }
+.search-opt.browse .so-sub, .search-opt.back .so-main { color: var(--navy); }
+
+/* Area: current selection chip */
+.area-current { margin-top: 6px; }
+.area-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 6px 5px 12px; border-radius: 999px;
+  background: var(--navy); color: #fff; font-size: 13px; font-weight: 500;
+}
+.area-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.area-chip.is-total { background: #fff; color: var(--ink-2); border: 1px solid var(--rule-strong); padding-right: 12px; }
+.area-chip.is-total small { color: var(--ink-3); font-weight: 400; }
+.area-chip-x {
+  border: 0; background: rgba(255, 255, 255, 0.18); color: #fff; width: 22px; height: 22px; border-radius: 999px; cursor: pointer;
+  font-size: 15px; line-height: 1; display: grid; place-items: center; flex: 0 0 auto;
+}
+.area-chip-x:hover, .area-chip-x:focus-visible { background: rgba(255, 255, 255, 0.35); }
+.out-year { margin: 0 0 4px; }

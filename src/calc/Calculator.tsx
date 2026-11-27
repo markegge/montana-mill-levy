@@ -1,9 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import type { Levies, Meta, PropIndex, Year } from '../data/types'
 import { CAT_LABEL } from '../data/types'
 import { fmtInt, fmtPct, fmtUSD, fmtUSD2, fmtUSDShort } from '../format'
-import { YearToggle } from '../panel/PropertyPanel'
-import { TYPE_LABEL, type DistrictGroup, type Preset } from './districts'
+import type { DistrictGroup, Preset } from './districts'
 import type { AreaFeature, Selection } from './select'
 import { addedTax, EXAMPLE_HOME_MARKET, EXAMPLE_HOME_TAXABLE, residentialDistribution, tifSummary, type BaseStats } from './stats'
 import { parseUpload, type UploadedShape } from './upload'
@@ -60,8 +59,6 @@ interface Props {
   onShowAdded: (on: boolean) => void
   collapsed: boolean
   onCollapse: (c: boolean) => void
-  /** County the area dropdown lists by default (the one on screen, else the selection's) */
-  activeCounty: string
 }
 
 export default function Calculator(props: Props) {
@@ -99,7 +96,7 @@ export default function Calculator(props: Props) {
   )
 }
 
-function DistrictPicker({ groups, presets, selection, onSelectDistrict, onClearArea, onCustom, drawing, onDraw, meta, activeCounty }: Props) {
+function DistrictPicker({ selection, onClearArea, onCustom, drawing, onDraw }: Props) {
   const [upload, setUpload] = useState<{ file: string; shapes: UploadedShape[]; on: boolean[] } | null>(null)
   const [uploadErr, setUploadErr] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
@@ -132,30 +129,18 @@ function DistrictPicker({ groups, presets, selection, onSelectDistrict, onClearA
     <section className="picker">
       <div className="picker-label">
         <div className="label">Area</div>
-        {selection && !selection.all && (
-          <button className="linkish small" onClick={onClearArea} title="Select the whole county again and show every parcel">
-            Clear · show all parcels
-          </button>
-        )}
       </div>
-      {Object.entries(meta.counties).map(([slug, c]) => {
-        const ps = presets.filter((p) => p.county === slug)
-        if (!ps.length) return null
-        return (
-          <div key={slug} className="preset-group">
-            <div className="preset-county">{c.name}</div>
-            <div className="chips">
-              {ps.map((p) => (
-                <button key={p.id} className={`chip ${selection?.key === p.id ? 'on' : ''}`} onClick={() => onSelectDistrict(p.id, p.label)}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )
-      })}
-      <div className="picker-row">
-        <AreaCombo groups={groups} meta={meta} selection={selection} activeCounty={activeCounty} onSelect={(id) => onSelectDistrict(id)} />
+      <div className="area-current">
+        {selection ? (
+          selection.all ? (
+            <span className="area-chip is-total" title="Search above for a city, school, fire or TIF district, or draw an area below">{selection.label} <small>total</small></span>
+          ) : (
+            <span className="area-chip">
+              <span>{selection.label}</span>
+              <button type="button" className="area-chip-x" onClick={onClearArea} aria-label={`Clear ${selection.label} and go back to the county total`} title="Back to the county total">×</button>
+            </span>
+          )
+        ) : <span className="muted small">Search above or draw an area</span>}
       </div>
       <div className="picker-row tools">
         <button className={`tool ${drawing === 'rectangle' ? 'on' : ''}`} onClick={() => onDraw(drawing === 'rectangle' ? null : 'rectangle')} title="Drag a rectangle on the map">
@@ -206,163 +191,6 @@ function DistrictPicker({ groups, presets, selection, onSelectDistrict, onClearA
   )
 }
 
-/** Sections of the area dropdown, in display order. Types not listed fall into "Other districts". */
-const SECTIONS: { key: string; label: string; types: string[] }[] = [
-  { key: 'county', label: 'County', types: ['county'] },
-  { key: 'city', label: 'Cities & towns', types: ['city'] },
-  { key: 'tifd', label: 'TIF / urban renewal districts', types: ['tifd'] },
-  { key: 'school', label: 'School districts', types: ['elem_sd', 'hs_sd', 'k12_sd'] },
-  { key: 'fire', label: 'Fire districts', types: ['fire'] },
-  { key: 'other', label: 'Other districts', types: [] },
-]
-const sectionOf = (type: string) => SECTIONS.find((s) => s.types.includes(type))?.key ?? 'other'
-
-function tifNote(g: DistrictGroup): string | null {
-  if (g.type !== 'tifd') return null
-  const p = g.features[0]?.properties
-  const yrs = (p?.tif_years ?? '').replace('-', '–')
-  if (p?.tif_status === 'ended') return `ended ${yrs.split('–')[1] ?? ''}`.trim()
-  return yrs || null
-}
-
-/** Area dropdown: opens on click/focus, grouped by district type, scoped to one county, type to filter. */
-function AreaCombo({ groups, meta, selection, activeCounty, onSelect }: {
-  groups: Map<string, DistrictGroup>; meta: Meta; selection: Selection | null; activeCounty: string; onSelect: (id: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const [q, setQ] = useState('')
-  const [scope, setScope] = useState(activeCounty)
-  const [active, setActive] = useState(0)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
-  // Follow the county on screen while the dropdown is closed.
-  useEffect(() => { if (!open) setScope(activeCounty) }, [activeCounty, open])
-
-  const needle = q.trim().toLowerCase()
-  const match = (g: DistrictGroup) => !needle || g.name.toLowerCase().includes(needle) || (TYPE_LABEL[g.type] ?? g.type).toLowerCase().includes(needle)
-    || (needle.length >= 3 && 'tif urban renewal urd tedd'.includes(needle) && g.type === 'tifd')
-  const all = useMemo(() => [...groups.values()], [groups])
-  // Typing a name that only exists in the other county shows that county's matches (keyboard users can't reach the toggle).
-  const shown = useMemo(() => {
-    if (!needle || all.some((g) => g.county === scope && match(g))) return scope
-    return all.find((g) => g.county !== scope && match(g))?.county ?? scope
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, scope, needle])
-  const sections = useMemo(() => {
-    const inScope = all.filter((g) => g.county === shown && match(g))
-    return SECTIONS.map((s) => ({
-      ...s,
-      items: inScope.filter((g) => sectionOf(g.type) === s.key).sort((a, b) => {
-        const ea = a.features[0]?.properties?.tif_status === 'ended', eb = b.features[0]?.properties?.tif_status === 'ended'
-        return ea !== eb ? (ea ? 1 : -1) : a.name.localeCompare(b.name)
-      }),
-    })).filter((s) => s.items.length)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, shown, needle])
-  const flat = useMemo(() => sections.flatMap((s) => s.items), [sections])
-  const elsewhere = useMemo(() => (needle ? all.filter((g) => g.county !== shown && match(g)) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all, shown, needle])
-  const otherCounty = Object.keys(meta.counties).find((c) => c !== shown)
-
-  useEffect(() => { setActive(0) }, [needle, shown])
-  // Phones: the calculator is a bottom sheet, so lift the field to the top of it to give the list room.
-  useEffect(() => {
-    if (open && window.innerWidth < 768) inputRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }, [open])
-  useEffect(() => {
-    if (!open) return
-    listRef.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' })
-  }, [active, open])
-
-  const choose = (g: DistrictGroup | undefined) => {
-    if (!g) return
-    onSelect(g.id)
-    setOpen(false)
-    setQ('')
-    inputRef.current?.blur()
-  }
-  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      if (!open) { setOpen(true); return }
-      const n = flat.length
-      if (n) setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : n - 1)) % n)
-    } else if (e.key === 'Home' && open) { e.preventDefault(); setActive(0) }
-    else if (e.key === 'End' && open) { e.preventDefault(); setActive(Math.max(0, flat.length - 1)) }
-    else if (e.key === 'Enter') { if (open) { e.preventDefault(); choose(flat[active]) } else setOpen(true) }
-    else if (e.key === 'Escape') { if (open) { e.preventDefault(); setOpen(false) } else if (q) setQ('') }
-    else if (e.key === 'Tab') setOpen(false)
-  }
-  const keep = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault() // keep focus in the input
-  let i = -1
-  const current = selection?.kind === 'district' ? selection.key : null
-  return (
-    <div className={`combo area-combo ${open ? 'is-open' : ''}`}>
-      <input
-        ref={inputRef}
-        type="text"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls="area-listbox"
-        aria-autocomplete="list"
-        aria-activedescendant={open && flat[active] ? `area-opt-${active}` : undefined}
-        aria-label="Choose a district boundary"
-        placeholder={`Choose a district (${meta.counties[scope]?.name ?? scope})…`}
-        value={q}
-        onChange={(e) => { setQ(e.target.value); setOpen(true) }}
-        onFocus={() => setOpen(true)}
-        onClick={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={onKey}
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <button type="button" className="combo-toggle" tabIndex={-1} aria-label={open ? 'Close district list' : 'Open district list'}
-        onPointerDown={keep} onClick={() => { if (open) { setOpen(false); inputRef.current?.blur() } else inputRef.current?.focus() }}>
-        <svg viewBox="0 0 12 12" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
-      </button>
-      {open && (
-        <div className="combo-list area-list" ref={listRef} onPointerDown={keep} onMouseDown={keep}>
-          {Object.keys(meta.counties).length > 1 && (
-            <div className="seg small combo-scope" role="group" aria-label="County">
-              {Object.entries(meta.counties).map(([slug, c]) => (
-                <button key={slug} type="button" tabIndex={-1} className={shown === slug ? 'on' : ''} onClick={() => setScope(slug)}>{c.name.replace(/ County$/, '')}</button>
-              ))}
-            </div>
-          )}
-          <div id="area-listbox" role="listbox" aria-label="District boundaries">
-            {sections.map((s) => (
-              <div key={s.key} role="group" aria-labelledby={`area-sec-${s.key}`}>
-                <div className="combo-sec" id={`area-sec-${s.key}`} role="presentation">{s.label} <span>{s.items.length}</span></div>
-                {s.items.map((g) => {
-                  i++
-                  const k = i
-                  const note = tifNote(g)
-                  const ended = g.features[0]?.properties?.tif_status === 'ended'
-                  return (
-                    <div key={g.id} id={`area-opt-${k}`} data-i={k} role="option" aria-selected={current === g.id}
-                      className={`combo-opt ${k === active ? 'active' : ''} ${current === g.id ? 'current' : ''} ${ended ? 'ended' : ''}`}
-                      onMouseMove={() => setActive(k)} onClick={() => choose(g)}>
-                      <span>{g.name}</span>
-                      {(note || g.type !== 'tifd') && <small>{g.type === 'tifd' ? note : (TYPE_LABEL[g.type] ?? g.type)}</small>}
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
-            {!flat.length && <div className="muted small pad">No matching districts</div>}
-          </div>
-          {elsewhere.length > 0 && otherCounty && (
-            <button type="button" tabIndex={-1} className="linkish small combo-else" onClick={() => setScope(otherCounty)}>
-              {elsewhere.length} match{elsewhere.length === 1 ? '' : 'es'} in {meta.counties[otherCounty]?.name} →
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
 
 function MillInput({ mills, onMills, millValue }: { mills: number | null; onMills: (m: number | null) => void; millValue: number }) {
   const [mode, setMode] = useState<'mills' | 'dollars'>('mills')
@@ -484,10 +312,7 @@ function Outputs(p: Props & { base: BaseStats; idx: PropIndex }) {
 
   return (
     <div className="outputs">
-      <div className="out-year">
-        <span className="small muted">Using TY{year} certified taxable values</span>
-        <YearToggle year={year} onYear={p.onYear} />
-      </div>
+      <p className="small muted out-year">TY{year} certified taxable values · change the year at the top</p>
 
       <section className="headline">
         {has ? (
@@ -637,15 +462,16 @@ function TifCapture({ group, idx, levies, rows, year }: { group: DistrictGroup; 
           <tr><td>Mills levied (avg.)</td>{sums.map((s) => <td key={s.year} className="r mono">{s.mills ? s.mills.toFixed(1) : '—'}</td>)}</tr>
           <tr><td>Captured from real property</td>{sums.map((s) => <td key={s.year} className="r mono">{fmtUSDShort(s.captureReal)}</td>)}</tr>
           {sums.some((s) => s.incrementOther > 0) && (
-            <tr><td className="muted">+ personal &amp; utility property</td>{sums.map((s) => <td key={s.year} className="r mono muted">{fmtUSDShort(s.capture - s.captureReal)}</td>)}</tr>
+            <tr><td className="muted">Other property, to DOR's certified total</td>{sums.map((s) => { const d = s.capture - s.captureReal; return <td key={s.year} className="r mono muted">{d < 0 ? '−' : '+'}{fmtUSDShort(Math.abs(d))}</td> })}</tr>
           )}
           <tr className="net"><td>Captured by the TIF (est.)</td>{sums.map((s) => <td key={s.year} className="r mono">{fmtUSDShort(s.capture)}/yr</td>)}</tr>
         </tbody>
       </table>
       <p className="small muted">
         Increment share from a sample of county tax statements, which list each property's TIF increment. Captured = tax on that
-        increment, less the 6 university and 1.5 vo-tech mills (billed separately). The personal &amp; utility line is the rest of DOR's
-        certified increment for the city (or county) not found on real property, split in proportion. The state entitlement share is not included.
+        increment, less the 6 university and 1.5 vo-tech mills (billed separately). The "other property" line brings the total to DOR's certified
+        increment for the city (or county): mostly personal and utility property, split in proportion; negative when the sampled real-property
+        share already exceeds it. The state entitlement share is not included.
         {blended
           ? ' Bozeman\'s six districts share one city-wide increment share (DOR certified), so the split between them is approximate.'
           : ''}{' '}See About for the method.

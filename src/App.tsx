@@ -5,7 +5,7 @@ import { countiesForShapes, selectProperties, type AreaFeature, type Selection }
 import { computeBase, taxableBreaks } from './calc/stats'
 import { concatIndexes, loadCondos, loadCore, loadCountyIndex, type CoreData } from './data/load'
 import type { Condos, PropIndex, Year } from './data/types'
-import { COUNTY_VIEWS, MapController, type PickEvent, type ViewState } from './map/controller'
+import { MapController, type PickEvent, type ViewState } from './map/controller'
 import { COLOR_MODES, type ColorMode } from './map/style'
 import PropertyPanel, { YearToggle } from './panel/PropertyPanel'
 import { locateParcel } from './search/addressIndex'
@@ -21,7 +21,6 @@ export default function App() {
   const [coreErr, setCoreErr] = useState<string | null>(null)
   const [indexes, setIndexes] = useState<Record<string, PropIndex>>({})
   const [progress, setProgress] = useState<Record<string, number>>({})
-  const [viewCounty, setViewCounty] = useState<string | null>(null)
   const [condos, setCondos] = useState<Condos | null>(null)
   const [year, setYear] = useState<Year>(initialUrl.year ?? '2026')
   // No levy until the user enters one: the parcel panel's impact section and the added-tax map wait for it.
@@ -96,8 +95,6 @@ export default function App() {
       onPick: (e) => setPick(e),
       onMove: (v: ViewState) => {
         writeUrl({ view: v })
-        const inside = Object.entries(core.meta.counties).find(([, c]) => v.lon >= c.bbox[0] && v.lon <= c.bbox[2] && v.lat >= c.bbox[1] && v.lat <= c.bbox[3])
-        setViewCounty(inside ? inside[0] : null)
       },
       onReady: () => setMapReady(true),
     })
@@ -188,6 +185,12 @@ export default function App() {
     const c = ctrl.current
     if (!c) return
     setPick(null)
+    // An address in the other county switches the calculator to that county's total (the county follows the search).
+    if (core) {
+      const hit = Object.entries(core.meta.counties).find(([, m]) => p.lon >= m.bbox[0] && p.lon <= m.bbox[2] && p.lat >= m.bbox[1] && p.lat <= m.bbox[3])
+      const g = hit ? groups.get(hit[1].district_id) : undefined
+      if (g) setSelection((cur) => (cur && cur.counties.includes(g.county) ? cur : selectionForDistrict(g, core.meta, presets.find((x) => x.id === g.id)?.label)))
+    }
     await c.flyToPoint(p.lon, p.lat)
     if (p.kind === 'parcel') {
       setPick({ pid: p.pid, parcel: c.findParcel(p.pid) ?? c.parcelAt(p.lon, p.lat), building: null, unit: p.unit })
@@ -195,7 +198,7 @@ export default function App() {
       const parcel = c.parcelAt(p.lon, p.lat)
       if (parcel?.pid) setPick({ pid: parcel.pid, parcel, building: null })
     }
-  }, [])
+  }, [core, groups, presets])
 
   // A shared ?parcel= link flies there and opens the panel once the map is up.
   const openedFromUrl = useRef(false)
@@ -294,22 +297,8 @@ export default function App() {
             </p>
           </div>
         </div>
-        {core && <SearchBox meta={core.meta} onPick={onSearchPick} />}
+        {core && <SearchBox meta={core.meta} groups={groups} onPick={onSearchPick} onDistrict={onSelectDistrict} />}
         <div className="top-controls">
-          {core && (
-            <div className="seg county-switch" role="group" aria-label="Fly to county">
-              {Object.entries(core.meta.counties).map(([slug, c]) => (
-                <button
-                  key={slug}
-                  className={viewCounty === slug ? 'on' : ''}
-                  onClick={() => ctrl.current?.flyTo(COUNTY_VIEWS[slug] ?? { center: [(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2], zoom: 10 })}
-                  title={`Fly to ${c.name}`}
-                >
-                  {c.name.replace(/ County$/, '')}
-                </button>
-              ))}
-            </div>
-          )}
           <label className="select">
             <span>Color by</span>
             <select value={mode} onChange={(e) => setMode(e.target.value as ColorMode)}>
@@ -355,7 +344,6 @@ export default function App() {
               onShowAdded={onShowAdded}
               collapsed={collapsed}
               onCollapse={setCollapsed}
-              activeCounty={viewCounty ?? selection?.counties[0] ?? 'gallatin'}
             />
           </aside>
         )}

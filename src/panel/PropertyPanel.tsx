@@ -82,7 +82,7 @@ function billUrlFor(meta: Meta, pid: string): ((ac: string, year: Year) => strin
   return (ac, year) => county.bill_url.replace('{ac}', encodeURIComponent(ac)).replace('{year}', year)
 }
 
-function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onYear, onClose }: {
+function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onClose }: {
   p: ParcelProps; building: Record<string, unknown> | null; unit?: string; year: Year; levies: Levies; proposed: ProposedLevy | null
   billUrl: ((ac: string, year: Year) => string) | null; onYear: (y: Year) => void; onClose: () => void
 }) {
@@ -122,7 +122,7 @@ function ParcelDetail({ p, building, unit, year, levies, proposed, billUrl, onYe
           <div className="mono">{levy || '—'}</div>
           {district && <div className="small">{district.name} · {district.city_rural === 'City' ? 'Incorporated' : 'Unincorporated'}</div>}
         </div>
-        <YearToggle year={year} onYear={onYear} />
+        <span className="mono small muted">TY{year}</span>
       </div>
 
       <section className="pp-hero">

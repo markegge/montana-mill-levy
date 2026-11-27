@@ -7,7 +7,7 @@ Gallatin County (Bozeman, Belgrade) and Yellowstone County (Billings, Laurel) ar
 This is a parcel-level map of TY2026 and TY2025 general property taxes in Gallatin and Yellowstone Counties, Montana, paired with a mill-levy revenue calculator. Taxable values come from Montana DOR's ORION CAMA database. Mills come from the Gallatin County Treasurer's own tax statements.
 
 - **Map:** each parcel is colored by annual tax. 3D Overture building footprints are colored by the structure share of the tax, and tax labels appear when you zoom in. Clicking a parcel or building opens a breakdown by land and structure, by jurisdiction group, and by levy line item, with a link to the county's tax statement.
-- **Calculator:** choose the county, a city, any other imported district boundary, a drawn polygon/rectangle, or an uploaded shapefile/GeoJSON, then choose a mill rate. The outputs are:
+- **Calculator:** search for a county, city, school, fire or TIF district (or an address) in the header, or draw a polygon/rectangle or upload a shapefile/GeoJSON, then choose a mill rate. The outputs are:
   - revenue and value of a mill, both gross and net of TIF increment
   - property, parcel and household counts
   - the distribution of added cost per residential property

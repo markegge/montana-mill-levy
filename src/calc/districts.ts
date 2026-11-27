@@ -69,3 +69,24 @@ export function selectionForDistrict(g: DistrictGroup, meta: Meta, label?: strin
   const all = meta.counties[g.county]?.district_id === g.id
   return { key: g.id, label: label ?? g.name, kind: 'district', features: g.features, counties, all }
 }
+
+/** Groups for browsing districts by type, in display order. Types not listed fall into "Other districts". */
+export const SECTIONS: { key: string; label: string; types: string[] }[] = [
+  { key: 'county', label: 'Counties', types: ['county'] },
+  { key: 'city', label: 'Cities & towns', types: ['city'] },
+  { key: 'tifd', label: 'TIF / urban renewal districts', types: ['tifd'] },
+  { key: 'school', label: 'School districts', types: ['elem_sd', 'hs_sd', 'k12_sd'] },
+  { key: 'fire', label: 'Fire districts', types: ['fire'] },
+  { key: 'other', label: 'Other districts', types: [] },
+]
+export const sectionOf = (type: string) => SECTIONS.find((s) => s.types.includes(type))?.key ?? 'other'
+
+export const isEnded = (g: DistrictGroup) => g.features[0]?.properties?.tif_status === 'ended'
+
+/** "2009–2044", or "ended 2016" for a TIF district; null otherwise. */
+export function tifNote(g: DistrictGroup): string | null {
+  if (g.type !== 'tifd') return null
+  const yrs = (g.features[0]?.properties?.tif_years ?? '').replace('-', '–')
+  if (isEnded(g)) return `ended ${yrs.split('–')[1] ?? ''}`.trim()
+  return yrs || null
+}
